@@ -11,7 +11,8 @@
       "win32-x64": "firefly-ai-engine-windows-x64.zip",
       "darwin-arm64": "firefly-ai-engine-darwin-arm64.tar.gz",
       "darwin-x64": "firefly-ai-engine-darwin-x64.tar.gz",
-      "linux-x64": "firefly-ai-engine-linux-x64.tar.gz"
+      "linux-x64": "firefly-ai-engine-linux-x64.tar.gz",
+      "linux-arm64": "firefly-ai-engine-linux-arm64.tar.gz"
     },
     "notes": "由 .github/workflows/build-ai-engine.yml 矩阵构建并聚合打包。各平台构件标准化命名后通过 publish-resources.js 同步发布至 firefly-resources GitHub Release (tag=resources) 和 Cloudflare R2 (firefly-resources/ 桶路径)，并登记于 index.json。"
   }
