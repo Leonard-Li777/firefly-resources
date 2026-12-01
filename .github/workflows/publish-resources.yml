@@ -26,6 +26,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Pre-flight public-repo-hygiene-guard
+        run: |
+          node -e "
+            const { getPublicRegistryEntry } = require('./lib/hygiene-guard');
+            const raw = '${{ inputs.resourceIds }}'.trim();
+            if (raw && raw !== 'all') {
+              for (const id of raw.split(',').map(s => s.trim()).filter(Boolean)) {
+                if (!getPublicRegistryEntry(id) || id.endsWith('-raw')) {
+                  console.error('ERR_PRIVATE_RESOURCE_FORBIDDEN_IN_PUBLIC_REPO:', id);
+                  process.exit(1);
+                }
+              }
+            }
+            console.log('public-repo-hygiene-guard pre-flight passed');
+          "
       - name: Publish resources
         run: |
           node publish-resources.js --upstream "${{ inputs.resourceIds }}" \
