@@ -44,7 +44,7 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Fail-Closed guard & publish hot engine envelope
+      - name: Publish signed hot engine envelope (single-writer R2) & dispatch root cascade
         env:
           OFFLINE_BUNDLE_PRIVATE_KEY: ${{ secrets.OFFLINE_BUNDLE_PRIVATE_KEY }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -52,12 +52,77 @@ jobs:
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           ROOT_DISPATCH_TOKEN: ${{ secrets.ROOT_DISPATCH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           ENGINE_ID: ${{ inputs.engine_id }}
           ENGINE_VERSION: ${{ inputs.version }}
           ASSET_SHA: ${{ inputs.asset_sha }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
           if [ -z "$OFFLINE_BUNDLE_PRIVATE_KEY" ]; then
             echo "ERR_HOT_SIGN_KEY_MISSING: missing signing key" >&2
             exit 1
           fi
-          node -e "const he = require('./lib/hot-engines'); console.log('Hot engine signing guard ready for', process.env.ENGINE_ID, process.env.ENGINE_VERSION, 'PK length:', he.ROOT_ED25519_PK.length);"
+          node - <<'EOF'
+          const fs = require('fs')
+          const path = require('path')
+          const { execFileSync } = require('child_process')
+          const r2 = require('./lib/r2')
+          const { publishHotEngineSingleWriter } = require('./lib/hot-engines')
+
+          async function run() {
+            const engineId = process.env.ENGINE_ID
+            const version = process.env.ENGINE_VERSION
+            const index = JSON.parse(fs.readFileSync(path.resolve('./index.json'), 'utf8'))
+            const verEntry = index.resources?.[engineId]?.versions?.[version]
+            if (!verEntry) throw new Error(`ERR_ENGINE_VERSION_NOT_FOUND: ${engineId}@${version}`)
+
+            const tmpDir = fs.mkdtempSync('/tmp/hot-sign-')
+            const archiveUploads = []
+            const platforms = {}
+            for (const [plat, info] of Object.entries(verEntry)) {
+              execFileSync('gh', ['release', 'download', 'resources', '-R', 'Leonard-Li777/firefly-resources', '-p', info.name, '-D', tmpDir, '--clobber'], { stdio: 'inherit' })
+              const body = fs.readFileSync(path.join(tmpDir, info.name))
+              archiveUploads.push({ assetName: info.name, body })
+              platforms[plat] = { name: info.name, sha256: info.sha256, size: info.size, uncompressedSize: info.uncompressedSize || info.size * 2 }
+            }
+
+            let prevEnvelope = null
+            try {
+              const prev = await r2.getObject(`firefly-resources/hot-engines/${engineId}.json`)
+              if (prev.statusCode === 200 && prev.body) prevEnvelope = JSON.parse(prev.body)
+            } catch {}
+
+            const payload = {
+              engineId,
+              version,
+              minDesktopVersion: '0.0.0',
+              revokedVersions: prevEnvelope?.payload?.revokedVersions || [],
+              platforms
+            }
+
+            await publishHotEngineSingleWriter({
+              branch: process.env.GITHUB_REF_NAME || 'release',
+              engineId,
+              payload,
+              archiveUploads,
+              prevEnvelope,
+              privateKeyPem: process.env.OFFLINE_BUNDLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+              r2Client: r2,
+              dispatchFn: async ({ eventType, clientPayload }) => {
+                if (!process.env.ROOT_DISPATCH_TOKEN) return
+                const res = await fetch('https://api.github.com/repos/Leonard-Li777/firefly-ai-folder/dispatches', {
+                  method: 'POST',
+                  headers: {
+                    Authorization: `Bearer ${process.env.ROOT_DISPATCH_TOKEN}`,
+                    Accept: 'application/vnd.github+json',
+                    'User-Agent': 'firefly-hot-engines-signing'
+                  },
+                  body: JSON.stringify({ event_type: eventType, client_payload: clientPayload })
+                })
+                if (!res.ok) throw new Error(`repository_dispatch failed: ${res.status}`)
+              }
+            })
+            console.log(`[hot-sign] Published hot-engines/${engineId}.json for ${version}`)
+          }
+          run().catch(e => { console.error(e); process.exit(1) })
+          EOF

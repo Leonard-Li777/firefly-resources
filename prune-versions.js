@@ -35,6 +35,12 @@ const onlyResource = resourceArg ? String(resourceArg).replace(/^--resource=?/, 
 const repo = 'Leonard-Li777/firefly-resources'
 const tag = 'resources'
 const indexPath = path.resolve(__dirname, 'index.json')
+const channelPath = path.resolve(__dirname, 'channels', 'release.json')
+const PROTECTED_PREFIXES = [
+  'hot-engines/firefly-omni.json',
+  'hot-engines/firefly-ai-engine.json',
+  'llama-cpp/'
+]
 
 function human(bytes) {
   if (!bytes) return '0 B'
@@ -54,7 +60,10 @@ async function main() {
   for (const id of ids) {
     const res = index.resources[id]
     if (!res) throw new Error(`资源不存在：${id}`)
-    const prunable = indexLib.collectPrunableVersions(index, id, keep)
+    const prunable = indexLib.collectPrunableVersions(index, id, keep, { channelPath })
+    prunable.assetNames = prunable.assetNames.filter(
+      name => !PROTECTED_PREFIXES.some(p => name === p || name.startsWith(p))
+    )
     if (prunable.versions.length === 0) continue
     let bytes = 0
     for (const v of prunable.versions) {

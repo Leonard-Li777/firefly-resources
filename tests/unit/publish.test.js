@@ -339,12 +339,12 @@ describe('publishFromManifest（发布管线）', () => {
     const sourcesRoot = path.join(dir, 'sources')
     fs.mkdirSync(sourcesRoot)
     fs.writeFileSync(
-      path.join(sourcesRoot, 'firefly-omni.json'),
-      JSON.stringify({ resourceId: 'firefly-omni', type: 'engine' }),
+      path.join(sourcesRoot, 'llama-cpp.json'),
+      JSON.stringify({ resourceId: 'llama-cpp', type: 'tool' }),
       'utf8'
     )
 
-    const localAsset = writeFakeAsset(dir, 'omni-win.zip', 'omni-bin')
+    const localAsset = writeFakeAsset(dir, 'llama-win.zip', 'llama-bin')
     const gh = makeGhStub()
     const r2 = {
       isConfigured: vi.fn(() => true),
@@ -359,8 +359,8 @@ describe('publishFromManifest（发布管线）', () => {
     const summary = await publishFromManifest({
       manifest: {
         resources: {
-          'firefly-omni': {
-            version: 'v0.1.9',
+          'llama-cpp': {
+            version: 'b1000',
             ext: 'zip',
             assets: { 'win32-x64': localAsset }
           }
@@ -379,7 +379,7 @@ describe('publishFromManifest（发布管线）', () => {
     expect(r2.uploadAsset).toHaveBeenCalledTimes(1)
     expect(r2.uploadAsset).toHaveBeenCalledWith(
       expect.objectContaining({
-        name: 'firefly-omni-v0.1.9-win32-x64.zip',
+        name: 'llama-cpp-b1000-win32-x64.zip',
         localPath: localAsset
       })
     )

@@ -12,7 +12,11 @@ const {
   checkForbiddenResources
 } = require('../../../../scripts/verify-bundle-integrity')
 
-const { resolveTopLevelResourceDirs } = require('../../lib/product-assembler')
+const { resolveTopLevelResourceDirs } = require(
+  process.env.FIREFLY_PRIVATE_RESOURCES_DIR
+    ? path.join(process.env.FIREFLY_PRIVATE_RESOURCES_DIR, 'lib/product-assembler')
+    : path.resolve(__dirname, '../../../../../firefly-resources-private/lib/product-assembler')
+)
 
 describe('verify-bundle-integrity 资源契约门禁', () => {
   let tmpRoot
