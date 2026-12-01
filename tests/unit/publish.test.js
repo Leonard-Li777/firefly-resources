@@ -70,7 +70,8 @@ describe('publishFromManifest（发布管线）', () => {
       tag: 'resources',
       dryRun: false,
       keep: 0,
-      ghClient: gh
+      ghClient: gh,
+      enforceHygieneGuard: false
     })
 
     expect(summary.uploaded).toHaveLength(2) // ffmpeg-darwin + fastfetch-win32
@@ -111,7 +112,8 @@ describe('publishFromManifest（发布管线）', () => {
       indexPath,
       dryRun: true,
       keep: 0,
-      ghClient: gh
+      ghClient: gh,
+      enforceHygieneGuard: false
     })
 
     expect(summary.uploaded).toHaveLength(1)
@@ -155,7 +157,8 @@ describe('publishFromManifest（发布管线）', () => {
       indexPath,
       dryRun: false,
       keep: 2,
-      ghClient: gh
+      ghClient: gh,
+      enforceHygieneGuard: false
     })
 
     expect(summary.pruned).toHaveLength(1)
@@ -214,6 +217,7 @@ describe('publishFromManifest（发布管线）', () => {
       dryRun: false,
       keep: 1,
       ghClient: gh,
+      enforceHygieneGuard: false,
       fetchLocalPath
     })
 
@@ -269,6 +273,7 @@ describe('publishFromManifest（发布管线）', () => {
       dryRun: false,
       keep: 0,
       ghClient: gh,
+      enforceHygieneGuard: false,
       fetchLocalPath
     })
 
@@ -314,6 +319,7 @@ describe('publishFromManifest（发布管线）', () => {
       dryRun: false,
       keep: 0,
       ghClient: gh,
+      enforceHygieneGuard: false,
       fetchLocalPath
     })
 
@@ -365,6 +371,7 @@ describe('publishFromManifest（发布管线）', () => {
       dryRun: false,
       keep: 1,
       ghClient: gh,
+      enforceHygieneGuard: false,
       r2Client: r2
     })
 

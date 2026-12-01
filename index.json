@@ -1,310 +1,8 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-01T11:38:19.027Z",
+  "updatedAt": "2026-12-01T22:10:21.285Z",
   "resources": {
-    "fastfetch": {
-      "type": "tool",
-      "latest": "2.62.0",
-      "versions": {
-        "2.62.0": {
-          "win32-x64": {
-            "name": "fastfetch-2.62.0-win32-x64.zip",
-            "sha256": "3381c3b208f9495e7c2954784e4340833e48bfbc1e448618c87d779cc7457378",
-            "size": 2908282
-          },
-          "linux-x64": {
-            "name": "fastfetch-2.62.0-linux-x64.zip",
-            "sha256": "48d2dedc4629949aa2cd8c74edb39e4aa84d9dd99fdda7cef983cf7af716a91e",
-            "size": 3848698
-          },
-          "linux-arm64": {
-            "name": "fastfetch-2.62.0-linux-arm64.zip",
-            "sha256": "75efa5c89a457b8b1aecbad22721cea666b6117dcb7ddf09af48320468dd36fa",
-            "size": 3699497
-          },
-          "darwin-x64": {
-            "name": "fastfetch-2.62.0-darwin-x64.zip",
-            "sha256": "ee6828009d6567124c78136383e2efed36bb8061f798911328beb05f9bb8936f",
-            "size": 592298
-          },
-          "darwin-arm64": {
-            "name": "fastfetch-2.62.0-darwin-arm64.zip",
-            "sha256": "7ca665dc67dd63f477304928d02695d02f42256c15d834036227aef74c118e94",
-            "size": 555164
-          }
-        }
-      }
-    },
-    "llama-model-download": {
-      "type": "tool",
-      "latest": "master-v1.0.2",
-      "versions": {
-        "1.0.0": {
-          "win32-x64": {
-            "name": "llama-model-download-1.0.0-win32-x64.zip",
-            "sha256": "50966cc8f346240d20897cee219ec51bdafb6bcf2c2f11ce50b3f7e8dfed9ec0",
-            "size": 782485
-          },
-          "linux-x64": {
-            "name": "llama-model-download-1.0.0-linux-x64.tar.gz",
-            "sha256": "54871ded6157478afab47d0f7083ad530b1480c96af309172b00254e21959d64",
-            "size": 554368
-          },
-          "linux-arm64": {
-            "name": "llama-model-download-1.0.0-linux-arm64.tar.gz",
-            "sha256": "22c6ff6090f802f6afb8b152701e135aaa273d9a45180a7bbc95f0f3ed8c30ea",
-            "size": 503853
-          },
-          "darwin-x64": {
-            "name": "llama-model-download-1.0.0-darwin-x64.tar.gz",
-            "sha256": "a1f460828a8cb6980bf798399a91e16306ae13050ccae60947fbbd2843507a4e",
-            "size": 2879002
-          },
-          "darwin-arm64": {
-            "name": "llama-model-download-1.0.0-darwin-arm64.tar.gz",
-            "sha256": "123a679ef49661ea4b3ac8b30bb462f2433e4deedbf20172bc6e9cdde0001a20",
-            "size": 1455129
-          }
-        },
-        "master-v1.0.2": {
-          "win32-x64": {
-            "name": "llama-model-download-master-v1.0.2-win32-x64.zip",
-            "sha256": "d2981eef3aeb854790835da99cc75562b5a59c743571e62030fb78966cd0b8d1",
-            "size": 862033
-          },
-          "darwin-x64": {
-            "name": "llama-model-download-master-v1.0.2-darwin-x64.tar.gz",
-            "sha256": "a525c67793964d8991f838434a4191aed8fe3152914ed564d45f092d73409529",
-            "size": 1687138
-          },
-          "darwin-arm64": {
-            "name": "llama-model-download-master-v1.0.2-darwin-arm64.tar.gz",
-            "sha256": "388bdcaf2faf89bad10f2a0df06185c19f4a2aa8d11452278d31ec5913b1b96d",
-            "size": 1577618
-          },
-          "linux-x64": {
-            "name": "llama-model-download-master-v1.0.2-linux-x64.tar.gz",
-            "sha256": "ad9a0e90ff8be8499d892800554d44886e38d723c95c6df1a89d65b20c62676e",
-            "size": 11914477
-          },
-          "linux-arm64": {
-            "name": "llama-model-download-master-v1.0.2-linux-arm64.tar.gz",
-            "sha256": "1b4ef84fb715af4c798b81d02a3390b3ccd5bf8501d31ee6327eb8dd8381eec9",
-            "size": 11485263
-          }
-        }
-      }
-    },
-    "ffmpeg": {
-      "type": "tool",
-      "latest": "master-20260827",
-      "versions": {
-        "master-20260827": {
-          "darwin-x64": {
-            "name": "ffmpeg-master-20260827-darwin-x64.zip",
-            "sha256": "e7e5b8339f7e6a07dc7ea00da31f63898c14a88445bbbd5d9e85dd1b6fbcab0e",
-            "size": 22360072
-          },
-          "darwin-arm64": {
-            "name": "ffmpeg-master-20260827-darwin-arm64.zip",
-            "sha256": "9692a8828b409b668dcd5c936120c7fd6732615d4d907f2ce075a514d2b342c9",
-            "size": 15737334
-          },
-          "win32-x64": {
-            "name": "ffmpeg-master-20260827-win32-x64.zip",
-            "sha256": "e39f97014143737827de6f9f91c3cfc283cea620f75c3fdef5d1f505c79171ff",
-            "size": 56096345
-          },
-          "win32-arm64": {
-            "name": "ffmpeg-master-20260827-win32-arm64.zip",
-            "sha256": "a8347b0479a378f67f6f6acd4797d17626fdbc8a6b80418ba24997b317f73070",
-            "size": 37902740
-          },
-          "linux-x64": {
-            "name": "ffmpeg-master-20260827-linux-x64.zip",
-            "sha256": "87190799dbfcca37e3649b9d75c7e4011f213d896fae1fafcdf31470e07f4f10",
-            "size": 57056699
-          },
-          "linux-arm64": {
-            "name": "ffmpeg-master-20260827-linux-arm64.zip",
-            "sha256": "647671149f64eaa3ac88454e3cae4b7fe9d9dccb24afef39c604a376e3ff5c8c",
-            "size": 52247391
-          }
-        }
-      }
-    },
-    "ffprobe": {
-      "type": "tool",
-      "latest": "master-20260827",
-      "versions": {
-        "master-20260827": {
-          "darwin-x64": {
-            "name": "ffprobe-master-20260827-darwin-x64.zip",
-            "sha256": "ae71e2ff0bb1ff24992bca55ae859da161270595d9fffa751c8f2ac6b820c7d0",
-            "size": 25113434
-          },
-          "darwin-arm64": {
-            "name": "ffprobe-master-20260827-darwin-arm64.zip",
-            "sha256": "24e4a7b20620eb0d9e5f76d01affc0ec3e5f9ccb1837f19f448ae05e2c0988aa",
-            "size": 8413006
-          },
-          "win32-x64": {
-            "name": "ffprobe-master-20260827-win32-x64.zip",
-            "sha256": "04940a8c3162f5783a29cd9940e3a1296e4f148fdaef2be45eac20e8077b4ac8",
-            "size": 55987464
-          },
-          "win32-arm64": {
-            "name": "ffprobe-master-20260827-win32-arm64.zip",
-            "sha256": "c226b22d471524f14e9f9a5f15031d31b4cc2585bf54ce325fa1add26aa0528f",
-            "size": 37801119
-          },
-          "linux-x64": {
-            "name": "ffprobe-master-20260827-linux-x64.zip",
-            "sha256": "cd02b9b74ec7de6f3c14c138a3b27ad6f8442a2723697a6c9959341e8512eb65",
-            "size": 56946649
-          },
-          "linux-arm64": {
-            "name": "ffprobe-master-20260827-linux-arm64.zip",
-            "sha256": "c5313669a5923a50831a167d27824531ed0b1f15d57a71c38ff3f63b55f35e5d",
-            "size": 52133338
-          }
-        }
-      }
-    },
-    "geo": {
-      "type": "data",
-      "latest": "20260825",
-      "versions": {
-        "20260825": {
-          "default": {
-            "name": "geo-20260825.tar.gz",
-            "sha256": "7c71064e7942a0391addd61ca3a313ac033a589fdfb6cf001a1e7c5e9abb5fb1",
-            "size": 8702416
-          }
-        }
-      }
-    },
-    "magika": {
-      "type": "data",
-      "latest": "1.0",
-      "versions": {
-        "1.0": {
-          "default": {
-            "name": "magika-resources.zip",
-            "sha256": "15c794093504618097b63a3fc837fdd141401b2a4e928e2bf0d82923b82f3ee3",
-            "size": 3211197
-          }
-        }
-      }
-    },
-    "PP-OCRv6": {
-      "type": "data",
-      "latest": "v6",
-      "versions": {
-        "v6": {
-          "default": {
-            "name": "ppocrv6-resources.zip",
-            "sha256": "1acc7cab32448ce4e2e8dd294951442cc80e3b61bb1e0b4a68579df6d119c55f",
-            "size": 37586355
-          }
-        }
-      }
-    },
-    "exiftool": {
-      "type": "tool",
-      "latest": "13.59",
-      "versions": {
-        "13.59": {
-          "win32-x64": {
-            "name": "exiftool-13.59-win32-x64.zip",
-            "sha256": "40eef5c309e16b6638ad7fbeb11b980bb882f98e39759407d15ae17d4882bd48",
-            "size": 10931900
-          },
-          "linux-x64": {
-            "name": "exiftool-13.59-linux-x64.zip",
-            "sha256": "4db676410f30648c979d10e4122461b792cc5f2dcd0eb9fb5c466edebe74ae1c",
-            "size": 6050468
-          },
-          "linux-arm64": {
-            "name": "exiftool-13.59-linux-arm64.zip",
-            "sha256": "4db676410f30648c979d10e4122461b792cc5f2dcd0eb9fb5c466edebe74ae1c",
-            "size": 6050468
-          },
-          "darwin-x64": {
-            "name": "exiftool-13.59-darwin-x64.zip",
-            "sha256": "4db676410f30648c979d10e4122461b792cc5f2dcd0eb9fb5c466edebe74ae1c",
-            "size": 6050468
-          },
-          "darwin-arm64": {
-            "name": "exiftool-13.59-darwin-arm64.zip",
-            "sha256": "4db676410f30648c979d10e4122461b792cc5f2dcd0eb9fb5c466edebe74ae1c",
-            "size": 6050468
-          }
-        }
-      }
-    },
-    "libmupdf": {
-      "type": "library",
-      "latest": "20260830",
-      "versions": {
-        "20260830": {
-          "win32-x64": {
-            "name": "libmupdf-20260830-win32-x64.zip",
-            "sha256": "d5fac22acddd438baa3e623109503a879c464934038e8ed1fc96a41040e50ce6",
-            "size": 270632211
-          },
-          "darwin-universal": {
-            "name": "libmupdf-20260830-darwin-universal.tar.gz",
-            "sha256": "71665045d29bb3c978b856e1442dfbda530115426f1485946469512f28676cc3",
-            "size": 72274948
-          },
-          "linux-x64": {
-            "name": "libmupdf-20260830-linux-x64.tar.gz",
-            "sha256": "74a0670d86de771c7e98a498a6d8b251a506a0734c6e3ac2a8b3ded320f45db8",
-            "size": 36794551
-          },
-          "linux-arm64": {
-            "name": "libmupdf-20260830-linux-arm64.tar.gz",
-            "sha256": "8a4afac6eb7ecba6de596abc465603b3e2e8a4b6804333d95b09c4c3c41ff753",
-            "size": 36843867
-          }
-        }
-      }
-    },
-    "audio-cpp": {
-      "type": "tool",
-      "latest": "1.0.0",
-      "versions": {
-        "1.0.0": {
-          "win32-x64": {
-            "name": "audio-cpp-1.0.0-win32-x64.zip",
-            "sha256": "6dc63164bce8102bc4d9a04df2dde049f7ccae1196e8bea57f3e1d4f13f3ba09",
-            "size": 28629090
-          },
-          "linux-x64": {
-            "name": "audio-cpp-1.0.0-linux-x64.tar.gz",
-            "sha256": "3cf7ef0c5d63f71c4c8ad0419356de1c2616f9f091c0199e8abcebe16dcf38f9",
-            "size": 3932160
-          },
-          "linux-arm64": {
-            "name": "audio-cpp-1.0.0-linux-arm64.tar.gz",
-            "sha256": "099a6cf716df692ff839a9c4033b0067ffcc71e7a6345942fbe41804b4d68e9e",
-            "size": 3801088
-          },
-          "darwin-x64": {
-            "name": "audio-cpp-1.0.0-darwin-x64.tar.gz",
-            "sha256": "d41d8cd98f00b204e9800998ecf8427e029704e6c98d69786a3d67f9038d1727",
-            "size": 3670016
-          },
-          "darwin-arm64": {
-            "name": "audio-cpp-1.0.0-darwin-arm64.tar.gz",
-            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-            "size": 3670016
-          }
-        }
-      }
-    },
     "firefly-omni": {
       "type": "engine",
       "latest": "v0.1.9",
@@ -365,78 +63,20 @@
         }
       }
     },
-    "onnxruntime-directml": {
-      "type": "tool",
-      "latest": "1.24.4",
-      "versions": {
-        "1.24.4": {
-          "win32-x64": {
-            "name": "onnxruntime-directml-1.24.4-win32-x64.zip",
-            "sha256": "a988bde5acda3f488ce2f29b6634d25a40e5a6ed50f665cc945e96db1b9456be",
-            "size": 16033436
-          }
-        },
-        "1.28.0": {
-          "win32-x64": {
-            "name": "onnxruntime-directml-1.28.0-win32-x64.zip",
-            "sha256": "0d6a85cf3debed559499a9a270a45709decba9d9d60c7ee6d477615c89dd2ded",
-            "size": 9954659
-          }
-        }
-      }
-    },
-    "silero-vad": {
-      "type": "data",
-      "latest": "1.0.0",
-      "versions": {
-        "1.0.0": {
-          "default": {
-            "name": "silero-vad-1.0.0.zip",
-            "sha256": "3e0855fdf917dc71a1422c4fadb6c67a7b215d3baade8c729f51e9e3b87b58df",
-            "size": 508216
-          }
-        }
-      }
-    },
-    "gtcrn": {
-      "type": "data",
-      "latest": "1.0.0",
-      "versions": {
-        "1.0.0": {
-          "default": {
-            "name": "gtcrn-1.0.0.zip",
-            "sha256": "1aa9b1dbc30d08f17a2315153a8e5e6fb56ba3e0cd6572d9a1bf59357390bec0",
-            "size": 128180
-          }
-        }
-      }
-    },
-    "ced-mini": {
-      "type": "data",
-      "latest": "1.0.0",
-      "versions": {
-        "1.0.0": {
-          "default": {
-            "name": "ced-mini-1.0.0.zip",
-            "sha256": "8bb7d8779c136b382f979d9886f550b004aeb54d3893bb516369f710ae2f85f9",
-            "size": 7606756
-          }
-        }
-      }
-    },
     "391b9a03": {
       "type": "data",
       "latest": "1.0.0",
       "versions": {
         "1.0.0": {
           "default": {
-            "name": "emb-391b9a03-1.0.0.zip",
+            "name": "emb-pro-391b9a03-1.0.0.zip",
             "sha256": "f2cfc8643f708702c3abeeb5130df42becb909793d5ade429531daf810314f26",
             "size": 254003864
           }
         }
       },
-      "keyEpoch": 1
+      "keyEpoch": 1,
+      "encryptionMode": "ffpc-blinded"
     },
     "a70ec85a": {
       "type": "data",
@@ -444,13 +84,14 @@
       "versions": {
         "1.0.0": {
           "default": {
-            "name": "emb-a70ec85a-1.0.0.zip",
+            "name": "emb-lite-a70ec85a-1.0.0.zip",
             "sha256": "315c4cba94333207522ae6e12c5de234199d1c4fc11740b05ac32aebd3e82d13",
             "size": 106269288
           }
         }
       },
-      "keyEpoch": 1
+      "keyEpoch": 1,
+      "encryptionMode": "ffpc-blinded"
     },
     "a42b0c8f": {
       "type": "data",
@@ -536,13 +177,14 @@
       "versions": {
         "1.0.0": {
           "default": {
-            "name": "cpu-485c04b7-1.0.0.zip",
+            "name": "llm-cpu-485c04b7-1.0.0.zip",
             "sha256": "cde1aca83d8a22061a185891b49867896096f9b0c45bd3fef86dcc40402811c7",
             "size": 250572161
           }
         }
       },
-      "keyEpoch": 1
+      "keyEpoch": 1,
+      "encryptionMode": "ffpc-blinded"
     },
     "f3b8224c": {
       "type": "data",
@@ -550,7 +192,7 @@
       "versions": {
         "int8": {
           "default": {
-            "name": "asr-f3b8224c-1.0.0.zip",
+            "name": "asr-std-f3b8224c-1.0.0.zip",
             "sha256": "a5cd6e2836c3916e18efb2ee81bd6fd536c92bf957fd29a524b8a7e82c6cdceb",
             "size": 160304482
           }
@@ -563,12 +205,13 @@
       "versions": {
         "1.0.0": {
           "default": {
-            "name": "tts-8a04293a-1.0.0.zip",
+            "name": "tts-hd-8a04293a-1.0.0.zip",
             "sha256": "4374fe73fd27e9544674037890e773826727b959c6a63313989d787a263b7069",
             "size": 240822786
           }
         }
-      }
+      },
+      "encryptionMode": "ffpc-blinded"
     },
     "e43ab9e3": {
       "type": "data",
@@ -576,12 +219,13 @@
       "versions": {
         "1.0.0": {
           "default": {
-            "name": "tts-e43ab9e3-1.0.0.zip",
+            "name": "tts-std-e43ab9e3-1.0.0.zip",
             "sha256": "04f3b6195c7128a0de6325fe2f38c09507d444d08d0fea38e2dc1a97715039c1",
             "size": 253215862
           }
         }
-      }
+      },
+      "encryptionMode": "ffpc-blinded"
     },
     "d1a5b4e4": {
       "type": "data",
@@ -589,13 +233,14 @@
       "versions": {
         "1.0.0": {
           "default": {
-            "name": "nsfw-d1a5b4e4-1.0.0.zip",
+            "name": "nsfw-img-d1a5b4e4-1.0.0.zip",
             "sha256": "af66beb688c2d05574cd32d72bd55169acd381bdbeb2b97deb016827ad6c6af1",
             "size": 9556862
           }
         }
       },
-      "keyEpoch": 1
+      "keyEpoch": 1,
+      "encryptionMode": "ffpc-blinded"
     },
     "71e9aaa6": {
       "type": "data",
@@ -603,20 +248,21 @@
       "versions": {
         "1.2.0": {
           "default": {
-            "name": "nsfw-71e9aaa6-1.2.0.zip",
+            "name": "nsfw-txt-71e9aaa6-1.2.0.zip",
             "sha256": "929e5e074783194c8af976cab37b9dff43c2dfddb6626ee2041e2517c3cc443f",
             "size": 33311367
           }
         },
         "1.3.0": {
           "default": {
-            "name": "nsfw-71e9aaa6-1.3.0.zip",
+            "name": "nsfw-txt-71e9aaa6-1.3.0.zip",
             "sha256": "86515fe1561e0c0711ee435bea61b97f0ebda761ad409957b4530c9c7885d697",
             "size": 33288889
           }
         }
       },
-      "keyEpoch": 1
+      "keyEpoch": 1,
+      "encryptionMode": "ffpc-blinded"
     },
     "offline-bundle": {
       "type": "bundle",

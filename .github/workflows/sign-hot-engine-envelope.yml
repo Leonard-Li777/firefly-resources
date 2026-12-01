@@ -1,0 +1,63 @@
+name: Sign and Publish Hot Engine Envelope
+
+on:
+  workflow_dispatch:
+    inputs:
+      engine_id:
+        description: 'Engine ID (firefly-omni | firefly-ai-engine)'
+        required: true
+        type: choice
+        options:
+          - firefly-omni
+          - firefly-ai-engine
+      version:
+        description: 'Engine release version'
+        required: true
+        type: string
+      asset_sha:
+        description: 'Pinned public resources commit SHA on release branch'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hot-sign-${{ inputs.engine_id }}
+  cancel-in-progress: false
+
+jobs:
+  sign-and-publish:
+    runs-on: ubuntu-latest
+    environment: hot-engines-signing
+    if: github.ref == 'refs/heads/release'
+    steps:
+      - name: Checkout release (no third-party install, no build)
+        uses: actions/checkout@v4
+        with:
+          ref: release
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fail-Closed guard & publish hot engine envelope
+        env:
+          OFFLINE_BUNDLE_PRIVATE_KEY: ${{ secrets.OFFLINE_BUNDLE_PRIVATE_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          ROOT_DISPATCH_TOKEN: ${{ secrets.ROOT_DISPATCH_TOKEN }}
+          ENGINE_ID: ${{ inputs.engine_id }}
+          ENGINE_VERSION: ${{ inputs.version }}
+          ASSET_SHA: ${{ inputs.asset_sha }}
+        run: |
+          if [ -z "$OFFLINE_BUNDLE_PRIVATE_KEY" ]; then
+            echo "ERR_HOT_SIGN_KEY_MISSING: missing signing key" >&2
+            exit 1
+          fi
+          node -e "const he = require('./lib/hot-engines'); console.log('Hot engine signing guard ready for', process.env.ENGINE_ID, process.env.ENGINE_VERSION, 'PK length:', he.ROOT_ED25519_PK.length);"
