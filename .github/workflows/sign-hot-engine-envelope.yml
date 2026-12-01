@@ -72,6 +72,16 @@ jobs:
           async function run() {
             const engineId = process.env.ENGINE_ID
             const version = process.env.ENGINE_VERSION
+            const assetSha = (process.env.ASSET_SHA || '').trim()
+            if (assetSha) {
+              const headSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+              if (headSha !== assetSha && !headSha.startsWith(assetSha)) {
+                throw new Error(`ERR_ASSET_SHA_MISMATCH: expected ${assetSha}, got HEAD ${headSha}`)
+              }
+            }
+            if (!process.env.ROOT_DISPATCH_TOKEN) {
+              throw new Error('ERR_ROOT_DISPATCH_TOKEN_MISSING: hot-engines-signing environment must configure ROOT_DISPATCH_TOKEN')
+            }
             const index = JSON.parse(fs.readFileSync(path.resolve('./index.json'), 'utf8'))
             const verEntry = index.resources?.[engineId]?.versions?.[version]
             if (!verEntry) throw new Error(`ERR_ENGINE_VERSION_NOT_FOUND: ${engineId}@${version}`)
@@ -87,10 +97,15 @@ jobs:
             }
 
             let prevEnvelope = null
-            try {
-              const prev = await r2.getObject(`firefly-resources/hot-engines/${engineId}.json`)
-              if (prev.statusCode === 200 && prev.body) prevEnvelope = JSON.parse(prev.body)
-            } catch {}
+            const prev = await r2.getObject(`firefly-resources/hot-engines/${engineId}.json`)
+            if (prev.statusCode === 200 && prev.body) {
+              prevEnvelope = JSON.parse(prev.body)
+            } else if (prev.statusCode === 404) {
+              console.log(`[hot-sign] No previous envelope in R2 (HTTP 404); bootstrapping seq=1 for ${engineId}`)
+              prevEnvelope = null
+            } else {
+              throw new Error(`ERR_PREV_ENVELOPE_READ_FAILED: HTTP ${prev.statusCode} reading firefly-resources/hot-engines/${engineId}.json; aborting to prevent seq reset`)
+            }
 
             const payload = {
               engineId,
@@ -109,7 +124,6 @@ jobs:
               privateKeyPem: process.env.OFFLINE_BUNDLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
               r2Client: r2,
               dispatchFn: async ({ eventType, clientPayload }) => {
-                if (!process.env.ROOT_DISPATCH_TOKEN) return
                 const res = await fetch('https://api.github.com/repos/Leonard-Li777/firefly-ai-folder/dispatches', {
                   method: 'POST',
                   headers: {
