@@ -97,14 +97,23 @@ jobs:
             }
 
             let prevEnvelope = null
-            const prev = await r2.getObject(`firefly-resources/hot-engines/${engineId}.json`)
-            if (prev.statusCode === 200 && prev.body) {
-              prevEnvelope = JSON.parse(prev.body)
-            } else if (prev.statusCode === 404) {
-              console.log(`[hot-sign] No previous envelope in R2 (HTTP 404); bootstrapping seq=1 for ${engineId}`)
-              prevEnvelope = null
-            } else {
-              throw new Error(`ERR_PREV_ENVELOPE_READ_FAILED: HTTP ${prev.statusCode} reading firefly-resources/hot-engines/${engineId}.json; aborting to prevent seq reset`)
+            try {
+              const prev = await r2.getObject(`firefly-resources/hot-engines/${engineId}.json`)
+              if (prev.statusCode === 200 && prev.body) {
+                prevEnvelope = JSON.parse(prev.body)
+              } else if (prev.statusCode === 404) {
+                console.log(`[hot-sign] No previous envelope in R2 (HTTP 404); bootstrapping seq=1 for ${engineId}`)
+                prevEnvelope = null
+              } else {
+                throw new Error(`ERR_PREV_ENVELOPE_READ_FAILED: HTTP ${prev.statusCode} reading firefly-resources/hot-engines/${engineId}.json; aborting to prevent seq reset`)
+              }
+            } catch (err) {
+              if (err && err.statusCode === 404) {
+                console.log(`[hot-sign] No previous envelope in R2 (404 NoSuchKey); bootstrapping seq=1 for ${engineId}`)
+                prevEnvelope = null
+              } else {
+                throw new Error(`ERR_PREV_ENVELOPE_READ_FAILED: ${err?.message || err}; aborting to prevent seq reset`)
+              }
             }
 
             const payload = {
