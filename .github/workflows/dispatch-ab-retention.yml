@@ -1,0 +1,31 @@
+name: Dispatch Daily A/B Retention Prune
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: dispatch-ab-retention
+  cancel-in-progress: false
+
+jobs:
+  dispatch-prune:
+    name: Dispatch Prune on release Branch
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/master'
+    steps:
+      - name: Dispatch prune-ab-retention.yml on release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run prune-ab-retention.yml \
+            -R Leonard-Li777/firefly-resources \
+            --ref release \
+            -f dry_run=false \
+            -f keep=2 \
+            -f prune_orphans=true

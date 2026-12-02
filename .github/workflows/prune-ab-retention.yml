@@ -1,0 +1,95 @@
+name: Prune A/B Resource Retention (Protected)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry-run preview mode (true = preview only, false = apply if AB_RETENTION_ENFORCE=true)'
+        required: false
+        type: boolean
+        default: true
+      keep:
+        description: 'Number of versions to keep per resource (allowed range: 2..5)'
+        required: false
+        type: string
+        default: '2'
+      prune_orphans:
+        description: 'Also sweep unreferenced orphan assets older than 24h'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: firefly-resources-ab-prune
+  cancel-in-progress: false
+
+jobs:
+  prune-ab-retention:
+    name: Prune A/B Retention (Protected)
+    runs-on: ubuntu-latest
+    environment: hot-engines-signing
+    if: github.ref == 'refs/heads/release'
+    steps:
+      - name: Checkout release
+        uses: actions/checkout@v4
+        with:
+          ref: release
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Run A/B retention prune
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          AB_RETENTION_ENFORCE: ${{ vars.AB_RETENTION_ENFORCE }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_KEEP: ${{ inputs.keep }}
+          INPUT_PRUNE_ORPHANS: ${{ inputs.prune_orphans }}
+          EFFECTIVE_APPLY: ${{ inputs.dry_run == false && vars.AB_RETENTION_ENFORCE == 'true' }}
+        run: |
+          set +e
+          ARGS=("prune-versions.js" "--keep" "${INPUT_KEEP:-2}" "--max-cas-retries" "3" "--json")
+          if [ "${INPUT_PRUNE_ORPHANS}" = "true" ]; then
+            ARGS+=("--prune-orphans")
+          fi
+          if [ "${EFFECTIVE_APPLY}" = "true" ]; then
+            ARGS+=("--apply")
+          fi
+
+          node "${ARGS[@]}" > /tmp/prune-summary.json
+          EXIT_CODE=$?
+          set -e
+
+          cat /tmp/prune-summary.json
+
+          {
+            echo "## A/B Resource Retention Summary"
+            echo ""
+            echo "- **Branch**: \`${GITHUB_REF_NAME}\`"
+            echo "- **Input \`dry_run\`**: \`${INPUT_DRY_RUN}\`"
+            echo "- **Repo Var \`AB_RETENTION_ENFORCE\`**: \`${AB_RETENTION_ENFORCE:-unset}\`"
+            echo "- **Effective Mode**: \`$([ "${EFFECTIVE_APPLY}" = "true" ] && echo "APPLY" || echo "DRY-RUN")\`"
+            echo "- **Keep**: \`${INPUT_KEEP:-2}\` | **Prune Orphans**: \`${INPUT_PRUNE_ORPHANS}\`"
+            echo "- **Exit Code**: \`${EXIT_CODE}\`"
+            echo ""
+            echo '```json'
+            cat /tmp/prune-summary.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "${EXIT_CODE}"

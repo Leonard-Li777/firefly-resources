@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: hot-sign-${{ inputs.engine_id }}
@@ -149,3 +150,14 @@ jobs:
           }
           run().catch(e => { console.error(e); process.exit(1) })
           EOF
+
+      - name: Dispatch A/B retention prune (release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run prune-ab-retention.yml \
+            -R Leonard-Li777/firefly-resources \
+            --ref release \
+            -f dry_run=false \
+            -f keep=2 \
+            -f prune_orphans=true
