@@ -326,11 +326,13 @@ async function main() {
       })
     }
     if (provider === 'BtbN/FFmpeg-Builds') {
+      const snapshot = await upstream.getBtbNSnapshot({ platformKey })
       const out = await upstream.fetchBtbNSingle({
         resourceId,
         version,
         platformKey,
-        cacheDir: path.join(cacheRoot, 'shared')
+        cacheDir: path.join(cacheRoot, 'shared'),
+        snapshot
       })
       return out
     }
