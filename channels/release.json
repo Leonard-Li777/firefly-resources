@@ -131,17 +131,6 @@
           }
         }
       },
-      "8a04293a": {
-        "version": "1.0.0",
-        "containerTag": "resources",
-        "assets": {
-          "default": {
-            "name": "tts-hd-8a04293a-1.0.0.zip",
-            "sha256": "4374fe73fd27e9544674037890e773826727b959c6a63313989d787a263b7069",
-            "size": 240822786
-          }
-        }
-      },
       "e43ab9e3": {
         "version": "1.0.0",
         "containerTag": "resources",

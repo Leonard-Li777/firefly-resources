@@ -213,20 +213,6 @@
         }
       }
     },
-    "8a04293a": {
-      "type": "data",
-      "latest": "1.0.0",
-      "versions": {
-        "1.0.0": {
-          "default": {
-            "name": "tts-hd-8a04293a-1.0.0.zip",
-            "sha256": "4374fe73fd27e9544674037890e773826727b959c6a63313989d787a263b7069",
-            "size": 240822786
-          }
-        }
-      },
-      "encryptionMode": "ffpc-blinded"
-    },
     "e43ab9e3": {
       "type": "data",
       "latest": "1.0.0",
