@@ -64,9 +64,10 @@ jobs:
             const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alias-sync-'))
             try {
               for (const item of items) {
-                const expected = idx.resources?.[item.id]?.versions?.[item.ver]?.default
+                const plat = item.plat || 'default'
+                const expected = idx.resources?.[item.id]?.versions?.[item.ver]?.[plat]
                 if (!expected || expected.name !== item.dst) {
-                  throw new Error(`ERR_INDEX_MISMATCH: ${item.id}@${item.ver} expected ${item.dst}, got ${expected?.name}`)
+                  throw new Error(`ERR_INDEX_MISMATCH: ${item.id}@${item.ver}/${plat} expected ${item.dst}, got ${expected?.name}`)
                 }
                 const srcPath = path.join(tmpDir, item.src)
                 const dstPath = path.join(tmpDir, item.dst)
@@ -78,8 +79,10 @@ jobs:
                   throw new Error(`ERR_SHA_MISMATCH: ${item.src} got ${actualSize}/${actualSha}, expected ${expected.size}/${expected.sha256}`)
                 }
                 console.log(`[alias-sync] SHA-256 verified: ${actualSha}`)
-                fs.renameSync(srcPath, dstPath)
-                execFileSync('gh', ['release', 'upload', TAG, dstPath, '-R', REPO, '--clobber'], { stdio: 'inherit' })
+                if (item.src !== item.dst) {
+                  fs.renameSync(srcPath, dstPath)
+                  execFileSync('gh', ['release', 'upload', TAG, dstPath, '-R', REPO, '--clobber'], { stdio: 'inherit' })
+                }
                 const res = await r2.uploadAsset({
                   localPath: dstPath,
                   name: item.dst,
