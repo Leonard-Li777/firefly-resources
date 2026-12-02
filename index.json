@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-02T04:37:15.151Z",
+  "updatedAt": "2026-12-02T04:42:12.786Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -320,6 +320,29 @@
             "name": "firefly-ai-engine-v1.0.0-linux-arm64.tar.gz",
             "sha256": "ff04fad308080bb089c03fe34ceb087ad7dc53bf6b5307a9f4c45f94468d593f",
             "size": 20966317
+          }
+        }
+      }
+    },
+    "llama-cpp": {
+      "type": "engine",
+      "latest": "b12918",
+      "versions": {
+        "b12918": {
+          "darwin-arm64": {
+            "name": "llama-cpp-b12918-darwin-arm64.tar.gz",
+            "sha256": "95aef15e638453bb745df6ae6deda9911a8018d198a0ee6f8caf6b5a31e78b14",
+            "size": 17043969
+          },
+          "darwin-x64": {
+            "name": "llama-cpp-b12918-darwin-x64.tar.gz",
+            "sha256": "9411520fda422f2bb697456de1066b083bb7d4d0425a01d0341ae93151237b53",
+            "size": 12757986
+          },
+          "win32-x64": {
+            "name": "llama-cpp-b12918-win32-x64.zip",
+            "sha256": "2b3e56d735705706b8b71746317c859bbd3add42030629db1d763c72813de1d6",
+            "size": 25556016
           }
         }
       }
