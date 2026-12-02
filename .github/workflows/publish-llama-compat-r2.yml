@@ -1,0 +1,124 @@
+name: Publish llama.cpp Compat to R2 (Protected)
+
+on:
+  workflow_dispatch:
+    inputs:
+      llama_tag:
+        description: '上游 llama.cpp Release Tag (如 b11160)'
+        required: true
+        type: string
+      source_sha:
+        description: 'Pinned firefly-ai-engine commit SHA or ref'
+        required: false
+        type: string
+        default: 'release'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-llama-compat-r2-${{ inputs.llama_tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish-r2-and-verify:
+    name: Publish llama.cpp to R2 & Rotate (Protected)
+    runs-on: ubuntu-latest
+    environment: hot-engines-signing
+    if: github.ref == 'refs/heads/release'
+    steps:
+      - name: Checkout firefly-resources (release)
+        uses: actions/checkout@v4
+        with:
+          ref: release
+          path: firefly-resources
+          persist-credentials: false
+
+      - name: Checkout firefly-ai-engine scripts (pinned ref)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-engine
+          ref: ${{ inputs.source_sha || 'release' }}
+          path: ai-engine
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install ai-engine dependencies
+        working-directory: ai-engine
+        run: pnpm install --frozen-lockfile
+
+      - name: Download Custom Compat Builds from firefly-ai-engine Release
+        working-directory: ai-engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist/all
+          gh release download "llama-compat-${{ inputs.llama_tag }}" \
+            -R Leonard-Li777/firefly-ai-engine \
+            -D dist/all \
+            --clobber
+
+      - name: Mirror Official llama.cpp Release Assets
+        working-directory: ai-engine
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/sync-official-llama-assets.cjs \
+            --tag "${{ inputs.llama_tag }}" \
+            --out dist/all
+
+      - name: Publish to Cloudflare R2 & Rotate Versions
+        working-directory: ai-engine
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+        run: |
+          node scripts/publish-engine-r2.cjs \
+            --tag "${{ inputs.llama_tag }}" \
+            --dir dist/all \
+            --report dist/all/_mirror-report.json
+
+      - name: Sync llama.cpp archives to R2 firefly-resources/
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+        run: |
+          node - <<'EOF'
+          const fs = require('fs')
+          const path = require('path')
+          const r2 = require('./firefly-resources/lib/r2')
+          async function run() {
+            const dir = path.resolve('./ai-engine/dist/all')
+            for (const file of fs.readdirSync(dir)) {
+              const lower = file.toLowerCase()
+              if (!lower.endsWith('.zip') && !lower.endsWith('.tar.gz')) continue
+              const res = await r2.uploadAsset({
+                localPath: path.join(dir, file),
+                name: file,
+                targetPrefix: 'firefly-resources',
+                force: true
+              })
+              console.log(`[llama-r2-sync] ${file}: uploaded=${res.uploaded}`)
+            }
+          }
+          run().catch(e => { console.error(e); process.exit(1) })
+          EOF
+
+      - name: Verify live llama.cpp R2 manifest
+        working-directory: ai-engine
+        run: |
+          node scripts/verify-llama-manifest.cjs \
+            --tag "${{ inputs.llama_tag }}" \
+            --dir dist/all \
+            --report dist/all/_mirror-report.json
