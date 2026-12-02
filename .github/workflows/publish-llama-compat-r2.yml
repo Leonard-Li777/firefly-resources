@@ -42,17 +42,10 @@ jobs:
           path: ai-engine
           persist-credentials: false
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-
-      - name: Install ai-engine dependencies
-        working-directory: ai-engine
-        run: pnpm install --frozen-lockfile
 
       - name: Download Custom Compat Builds from firefly-ai-engine Release
         working-directory: ai-engine
