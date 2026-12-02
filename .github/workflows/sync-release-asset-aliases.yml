@@ -1,0 +1,98 @@
+name: Sync Renamed Release Assets (Release + R2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mappings_json:
+        description: 'JSON array of {id, ver, src, dst} entries to verify against index.json and sync'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  sync-aliases:
+    runs-on: ubuntu-latest
+    environment: hot-engines-signing
+    if: github.ref == 'refs/heads/release'
+    steps:
+      - name: Checkout firefly-resources (release)
+        uses: actions/checkout@v4
+        with:
+          ref: release
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify SHA-256 & Sync Renamed Assets to Release and R2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          MAPPINGS_JSON: ${{ inputs.mappings_json }}
+        run: |
+          node - <<'EOF'
+          const fs = require('fs')
+          const os = require('os')
+          const path = require('path')
+          const crypto = require('crypto')
+          const { execFileSync } = require('child_process')
+          const r2 = require('./lib/r2')
+
+          const REPO = 'Leonard-Li777/firefly-resources'
+          const TAG = 'resources'
+          const idx = JSON.parse(fs.readFileSync(path.resolve('./index.json'), 'utf8'))
+          const items = JSON.parse(process.env.MAPPINGS_JSON)
+
+          function sha256File(p) {
+            return new Promise((resolve, reject) => {
+              const h = crypto.createHash('sha256')
+              const s = fs.createReadStream(p)
+              s.on('data', d => h.update(d))
+              s.on('end', () => resolve(h.digest('hex').toLowerCase()))
+              s.on('error', reject)
+            })
+          }
+
+          async function run() {
+            const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alias-sync-'))
+            try {
+              for (const item of items) {
+                const expected = idx.resources?.[item.id]?.versions?.[item.ver]?.default
+                if (!expected || expected.name !== item.dst) {
+                  throw new Error(`ERR_INDEX_MISMATCH: ${item.id}@${item.ver} expected ${item.dst}, got ${expected?.name}`)
+                }
+                const srcPath = path.join(tmpDir, item.src)
+                const dstPath = path.join(tmpDir, item.dst)
+                console.log(`\n[alias-sync] === ${item.src} -> ${item.dst} (${expected.size} bytes) ===`)
+                execFileSync('gh', ['release', 'download', TAG, '-R', REPO, '-p', item.src, '-D', tmpDir, '--clobber'], { stdio: 'inherit' })
+                const actualSize = fs.statSync(srcPath).size
+                const actualSha = await sha256File(srcPath)
+                if (actualSize !== expected.size || actualSha !== expected.sha256.toLowerCase()) {
+                  throw new Error(`ERR_SHA_MISMATCH: ${item.src} got ${actualSize}/${actualSha}, expected ${expected.size}/${expected.sha256}`)
+                }
+                console.log(`[alias-sync] SHA-256 verified: ${actualSha}`)
+                fs.renameSync(srcPath, dstPath)
+                execFileSync('gh', ['release', 'upload', TAG, dstPath, '-R', REPO, '--clobber'], { stdio: 'inherit' })
+                const res = await r2.uploadAsset({
+                  localPath: dstPath,
+                  name: item.dst,
+                  targetPrefix: 'firefly-resources',
+                  force: true
+                })
+                console.log(`[alias-sync] R2 uploaded: firefly-resources/${item.dst} uploaded=${res.uploaded}`)
+                fs.unlinkSync(dstPath)
+              }
+              console.log('\n[alias-sync] ALL ASSETS SYNCED & VERIFIED!')
+            } finally {
+              fs.rmSync(tmpDir, { recursive: true, force: true })
+            }
+          }
+          run().catch(err => { console.error(err); process.exit(1) })
+          EOF
