@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-01T22:10:21.285Z",
+  "updatedAt": "2026-12-02T01:43:13.071Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -37,28 +37,28 @@
         "v0.1.9": {
           "linux-arm64": {
             "name": "firefly-omni-v0.1.9-linux-arm64.tar.gz",
-            "sha256": "bd18bd15439310305e044bc4343ce72054d9ddb4261f3a7be3bf59971a75bb01",
-            "size": 47024606
+            "sha256": "8f14c99f4f0ab2ce122e446584e1b605401940ddd520676e7881de80f7a29b3b",
+            "size": 47081970
           },
           "linux-x64": {
             "name": "firefly-omni-v0.1.9-linux-x64.tar.gz",
-            "sha256": "0e6a27be0e8e9bd1e1fdcea3b534fee259a0924ed1c6ed08050f9a1451650835",
-            "size": 46530392
+            "sha256": "955c12d86bc0b2d3256cbd5e13af448d71b9740ea2d82dbb4656f4228652cf07",
+            "size": 46637956
           },
           "darwin-arm64": {
             "name": "firefly-omni-v0.1.9-darwin-arm64.tar.gz",
-            "sha256": "8c2116089e7c5296e45904a6c6a5ef2b3bb20e39f463a940b7642ed7194612c0",
-            "size": 54966194
+            "sha256": "6fe7b75c7fd27eb79cb7ea11cc9aea22cfc9ca57fe1c2b60e509846453c1d910",
+            "size": 54961732
           },
           "darwin-x64": {
             "name": "firefly-omni-v0.1.9-darwin-x64.tar.gz",
-            "sha256": "68aa3e716c6180b7a16035b6bc5cf598b697854b0412b6fe445699bf11b12a49",
-            "size": 57569378
+            "sha256": "7fbf24d058f4db0aba2f225cb033d41ed83a5007ceadfee3fed951d785703336",
+            "size": 57581016
           },
           "win32-x64": {
             "name": "firefly-omni-v0.1.9-win32-x64.zip",
-            "sha256": "24a9e8db76b7f0a9d1268230cffc3b74dd5e802127663245ea07ffef41409730",
-            "size": 43654671
+            "sha256": "90594dae80a91e2e1033ae64c4beffc0aa01fd5c909ce7f594b7b612c2e61e48",
+            "size": 43637775
           }
         }
       }
