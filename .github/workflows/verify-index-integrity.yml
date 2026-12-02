@@ -33,19 +33,22 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Verify every latest asset exists on GitHub Release (size + sha256) and R2 CDN (HTTP 200 + size)
+      - name: Verify every latest & channel asset exists on GitHub Release (size + sha256) and R2 CDN (HTTP 200 + size)
         env:
           GH_TOKEN: ${{ github.token }}
           R2_CDN_BASE: https://download.iocn.cn/firefly-resources
+          GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
           node - <<'EOF'
           const fs = require('fs')
           const path = require('path')
-          const { execFileSync } = require('child_process')
+          const gh = require('./lib/gh')
+          const { collectIntegrityTargets, verifyTargetsAgainstOrigins } = require('./lib/integrity')
 
           const REPO = 'Leonard-Li777/firefly-resources'
           const TAG = 'resources'
           const CDN_BASE = process.env.R2_CDN_BASE.replace(/\/+$/, '')
+          const isReleaseBranch = process.env.GITHUB_REF_NAME === 'release'
 
           const index = JSON.parse(fs.readFileSync(path.resolve('./index.json'), 'utf8'))
           const releaseChanPath = path.resolve('./channels/release.json')
@@ -53,96 +56,34 @@ jobs:
             ? JSON.parse(fs.readFileSync(releaseChanPath, 'utf8'))
             : null
 
-          const ghAssets = JSON.parse(
-            execFileSync('gh', ['release', 'view', TAG, '-R', REPO, '--json', 'assets'], {
-              encoding: 'utf8'
-            })
-          ).assets
-          const ghMap = new Map(
-            ghAssets.map(a => [
-              a.name,
-              {
-                size: a.size,
-                sha256: (a.digest || '').replace(/^sha256:/i, '').toLowerCase()
-              }
-            ])
-          )
+          const { targets, failures: collectFailures, warnings } = collectIntegrityTargets(index, releaseChan, {
+            isReleaseBranch
+          })
+          for (const w of warnings) console.warn(w)
 
-          const targets = new Map()
-          function collectFromResources(resMap, sourceLabel) {
-            for (const [id, res] of Object.entries(resMap || {})) {
-              const ver = res.latest || res.version
-              const plats = res.versions ? res.versions[ver] || {} : res.platforms || {}
-              for (const [plat, info] of Object.entries(plats)) {
-                if (!info || !info.name) continue
-                const key = `${info.name}`
-                if (!targets.has(key)) {
-                  targets.set(key, {
-                    id,
-                    ver,
-                    plat,
-                    name: info.name,
-                    size: info.size,
-                    sha256: (info.sha256 || '').toLowerCase(),
-                    sources: [sourceLabel]
-                  })
-                } else {
-                  targets.get(key).sources.push(sourceLabel)
-                }
-              }
-            }
-          }
+          const ghAssets = gh.listAssets(REPO, TAG)
+          const ghMap = new Map(ghAssets.map(a => [a.name, a]))
 
-          collectFromResources(index.resources, 'index.json')
-          if (releaseChan && releaseChan.resources) {
-            collectFromResources(releaseChan.resources, 'channels/release.json')
-          }
-
-          async function headCdn(name) {
+          async function cdnHeadFn(name) {
             const url = `${CDN_BASE}/${encodeURIComponent(name)}`
             const res = await fetch(url, { method: 'HEAD', redirect: 'follow' })
             const cl = res.headers.get('content-length')
-            return {
-              status: res.status,
-              size: cl !== null ? Number(cl) : null,
-              url
-            }
+            return { status: res.status, size: cl !== null ? Number(cl) : null, url }
           }
 
           async function run() {
-            const failures = []
-            for (const item of targets.values()) {
-              const gh = ghMap.get(item.name)
-              if (!gh) {
-                failures.push(`[GH_404] ${item.id}@${item.ver}/${item.plat} -> ${item.name} missing in ${REPO}@${TAG}`)
-              } else {
-                if (typeof item.size === 'number' && gh.size !== item.size) {
-                  failures.push(`[GH_SIZE_MISMATCH] ${item.name}: index=${item.size} != gh=${gh.size}`)
-                }
-                if (item.sha256 && gh.sha256 && gh.sha256 !== item.sha256) {
-                  failures.push(`[GH_SHA_MISMATCH] ${item.name}: index=${item.sha256} != gh=${gh.sha256}`)
-                }
-              }
-
-              try {
-                const cdn = await headCdn(item.name)
-                if (cdn.status !== 200) {
-                  failures.push(`[R2_CDN_${cdn.status}] ${item.id}@${item.ver}/${item.plat} -> ${cdn.url}`)
-                } else if (typeof item.size === 'number' && cdn.size !== null && cdn.size !== item.size) {
-                  failures.push(`[R2_SIZE_MISMATCH] ${item.name}: index=${item.size} != cdn=${cdn.size}`)
-                }
-              } catch (err) {
-                failures.push(`[R2_CDN_ERR] ${item.name}: ${err.message}`)
-              }
-            }
-
-            console.log(`[verify-index-integrity] Checked ${targets.size} unique latest assets across index.json & channels/release.json.`)
-            if (failures.length > 0) {
-              console.error(`[verify-index-integrity] FAILED with ${failures.length} error(s):`)
-              for (const f of failures) console.error('  -', f)
+            const { failures: originFailures } = await verifyTargetsAgainstOrigins(targets.values(), {
+              ghMap,
+              cdnHeadFn
+            })
+            const allFailures = [...collectFailures, ...originFailures]
+            console.log(`[verify-index-integrity] Checked ${targets.size} unique assets across index.json & channels/release.json (current + previous).`)
+            if (allFailures.length > 0) {
+              console.error(`[verify-index-integrity] FAILED with ${allFailures.length} error(s):`)
+              for (const f of allFailures) console.error('  -', f)
               process.exit(1)
             }
-            console.log('[verify-index-integrity] ALL ASSETS VERIFIED (Release size+sha256 & R2 CDN 200+size)!')
+            console.log('[verify-index-integrity] ALL ASSETS VERIFIED!')
           }
 
           run().catch(err => {
