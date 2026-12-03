@@ -4,6 +4,8 @@
   "private": true,
   "description": "共享二进制资源统一分发仓库",
   "scripts": {
+    "pnpm:devPreinstall": "node -e \"const fs=require('fs'),p=require('path').resolve(process.cwd(),'../../scripts/guard-worktree-preinstall.js');if(fs.existsSync(p))require(p).guardWorktreePreinstall(process.cwd())\"",
+    "preinstall": "node -e \"const fs=require('fs'),p=require('path').resolve(process.cwd(),'../../scripts/guard-worktree-preinstall.js');if(fs.existsSync(p))require(p).guardWorktreePreinstall(process.cwd())\"",
     "publish": "node publish-resources.js",
     "prune": "node prune-versions.js",
     "verify": "node verify-release-resources.js",

@@ -1,4 +1,11 @@
+# pnpm 11 起此配置必须写在 pnpm-workspace.yaml（.npmrc 中的同名项已失效）。
+# 统一使用 hoisted 物理扁平布局，禁止生成 .pnpm 虚拟存储，防 Worktree 联接穿透。
+nodeLinker: hoisted
+
 allowBuilds:
-  esbuild: set this to true or false
+  esbuild: true
 onlyBuiltDependencies:
   - esbuild
+
+trustLockfile: true
+verifyDepsBeforeRun: false
