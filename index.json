@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-02T06:15:44.704Z",
+  "updatedAt": "2026-12-03T06:47:41.006Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -271,7 +271,7 @@
     },
     "llama-cpp": {
       "type": "engine",
-      "latest": "b12918",
+      "latest": "b12939",
       "versions": {
         "b12918": {
           "darwin-arm64": {
@@ -288,6 +288,23 @@
             "name": "llama-cpp-b12918-win32-x64.zip",
             "sha256": "2b3e56d735705706b8b71746317c859bbd3add42030629db1d763c72813de1d6",
             "size": 25556016
+          }
+        },
+        "b12939": {
+          "darwin-arm64": {
+            "name": "llama-cpp-b12939-darwin-arm64.tar.gz",
+            "sha256": "040040768b96fb282c6529b8df45d4b09e63bfb94e895d550c2ef1bf3143a917",
+            "size": 17064534
+          },
+          "darwin-x64": {
+            "name": "llama-cpp-b12939-darwin-x64.tar.gz",
+            "sha256": "d498bccf0c597adfda09a1c32b546c52ec5015dda067ccbf867169d206b60c63",
+            "size": 12777238
+          },
+          "win32-x64": {
+            "name": "llama-cpp-b12939-win32-x64.zip",
+            "sha256": "68a6b1fa1c3ed2ee6e0944fb2b377b6f751c6f6942d45d12ba186773332978be",
+            "size": 25586205
           }
         }
       }
