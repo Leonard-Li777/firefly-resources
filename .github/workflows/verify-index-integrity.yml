@@ -65,7 +65,7 @@ jobs:
           const ghMap = new Map(ghAssets.map(a => [a.name, a]))
 
           async function cdnHeadFn(name) {
-            const url = `${CDN_BASE}/${encodeURIComponent(name)}`
+            const url = `${CDN_BASE}/${encodeURIComponent(name)}?cb=${Date.now()}`
             const res = await fetch(url, { method: 'HEAD', redirect: 'follow' })
             const cl = res.headers.get('content-length')
             return { status: res.status, size: cl !== null ? Number(cl) : null, url }
