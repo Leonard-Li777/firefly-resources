@@ -14,6 +14,17 @@ on:
   schedule:
     - cron: '0 3 * * *'
   workflow_dispatch:
+    inputs:
+      verify_sha256:
+        description: '对 <=250MB 的 R2 资产流式核验真实 SHA-256（防同体积哈希漂移）'
+        required: false
+        default: true
+        type: boolean
+      auto_heal:
+        description: '（仅 release 分支生效）发现 R2 缺失或哈希漂移时自动从 GitHub Release 自愈覆写'
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -22,6 +33,7 @@ jobs:
   verify-index-integrity:
     name: Verify index.json & channels/release.json against Release + R2 CDN
     runs-on: ubuntu-latest
+    if: github.ref != 'refs/heads/release' || github.event_name == 'pull_request'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,15 +45,17 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Verify every latest & channel asset exists on GitHub Release (size + sha256) and R2 CDN (HTTP 200 + size)
+      - name: Verify every latest & channel asset exists on GitHub Release (size + sha256) and R2 CDN (HTTP 200 + size + optional stream sha256)
         env:
           GH_TOKEN: ${{ github.token }}
           R2_CDN_BASE: https://download.iocn.cn/firefly-resources
           GITHUB_REF_NAME: ${{ github.ref_name }}
+          VERIFY_STREAM_SHA256: ${{ github.event_name == 'schedule' || inputs.verify_sha256 == true }}
         run: |
           node - <<'EOF'
           const fs = require('fs')
           const path = require('path')
+          const crypto = require('crypto')
           const gh = require('./lib/gh')
           const { collectIntegrityTargets, verifyTargetsAgainstOrigins } = require('./lib/integrity')
 
@@ -49,6 +63,7 @@ jobs:
           const TAG = 'resources'
           const CDN_BASE = process.env.R2_CDN_BASE.replace(/\/+$/, '')
           const isReleaseBranch = process.env.GITHUB_REF_NAME === 'release'
+          const verifyStreamSha = process.env.VERIFY_STREAM_SHA256 === 'true'
 
           const index = JSON.parse(fs.readFileSync(path.resolve('./index.json'), 'utf8'))
           const releaseChanPath = path.resolve('./channels/release.json')
@@ -71,19 +86,212 @@ jobs:
             return { status: res.status, size: cl !== null ? Number(cl) : null, url }
           }
 
+          async function cdnSha256Fn(name) {
+            const url = `${CDN_BASE}/${encodeURIComponent(name)}?cb=${Date.now()}`
+            const res = await fetch(url, { method: 'GET', redirect: 'follow' })
+            if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`)
+            const hash = crypto.createHash('sha256')
+            for await (const chunk of res.body) {
+              hash.update(chunk)
+            }
+            return hash.digest('hex').toLowerCase()
+          }
+
           async function run() {
             const { failures: originFailures } = await verifyTargetsAgainstOrigins(targets.values(), {
               ghMap,
-              cdnHeadFn
+              cdnHeadFn,
+              cdnSha256Fn: verifyStreamSha ? cdnSha256Fn : undefined
             })
             const allFailures = [...collectFailures, ...originFailures]
-            console.log(`[verify-index-integrity] Checked ${targets.size} unique assets across index.json & channels/release.json (current + previous).`)
+            console.log(
+              `[verify-index-integrity] Checked ${targets.size} unique assets (verifyStreamSha=${verifyStreamSha}).`
+            )
             if (allFailures.length > 0) {
               console.error(`[verify-index-integrity] FAILED with ${allFailures.length} error(s):`)
               for (const f of allFailures) console.error('  -', f)
               process.exit(1)
             }
-            console.log('[verify-index-integrity] ALL ASSETS VERIFIED!')
+            console.log('[verify-index-integrity] ALL PASSED.')
+          }
+
+          run().catch(err => {
+            console.error(err)
+            process.exit(1)
+          })
+          EOF
+
+  verify-and-auto-heal-r2:
+    name: Verify Release Integrity & Auto-Heal R2 Drift (Protected)
+    runs-on: ubuntu-latest
+    environment: hot-engines-signing
+    if: github.ref == 'refs/heads/release' && github.event_name != 'pull_request'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify SHA-256 on R2 Origin & Auto-Heal from GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R2_CDN_BASE: https://download.iocn.cn/firefly-resources
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          AUTO_HEAL: ${{ inputs.auto_heal == '' || inputs.auto_heal == true }}
+        run: |
+          node - <<'EOF'
+          const fs = require('fs')
+          const os = require('os')
+          const path = require('path')
+          const crypto = require('crypto')
+          const { execFileSync } = require('child_process')
+          const gh = require('./lib/gh')
+          const { collectIntegrityTargets, verifyTargetsAgainstOrigins } = require('./lib/integrity')
+
+          const REPO = 'Leonard-Li777/firefly-resources'
+          const TAG = 'resources'
+          const CDN_BASE = process.env.R2_CDN_BASE.replace(/\/+$/, '')
+          const R2_ENDPOINT = `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
+          const R2_BUCKET = process.env.R2_BUCKET_NAME
+          const autoHeal = process.env.AUTO_HEAL !== 'false'
+
+          const index = JSON.parse(fs.readFileSync(path.resolve('./index.json'), 'utf8'))
+          const releaseChanPath = path.resolve('./channels/release.json')
+          const releaseChan = fs.existsSync(releaseChanPath)
+            ? JSON.parse(fs.readFileSync(releaseChanPath, 'utf8'))
+            : null
+
+          const { targets, failures: collectFailures, warnings } = collectIntegrityTargets(index, releaseChan, {
+            isReleaseBranch: true
+          })
+          for (const w of warnings) console.warn(w)
+
+          const ghAssets = gh.listAssets(REPO, TAG)
+          const ghMap = new Map(ghAssets.map(a => [a.name, a]))
+
+          async function r2HeadMetaFn(name) {
+            try {
+              const out = execFileSync(
+                'aws',
+                [
+                  's3api',
+                  'head-object',
+                  '--bucket',
+                  R2_BUCKET,
+                  '--key',
+                  `firefly-resources/${name}`,
+                  '--endpoint-url',
+                  R2_ENDPOINT,
+                  '--output',
+                  'json'
+                ],
+                { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+              )
+              const parsed = JSON.parse(out)
+              const metaSha = (parsed.Metadata && (parsed.Metadata.sha256 || parsed.Metadata.SHA256)) || ''
+              return {
+                exists: true,
+                size: Number(parsed.ContentLength),
+                sha256: metaSha ? String(metaSha).toLowerCase() : null
+              }
+            } catch (err) {
+              const msg = String(err.stderr || err.message || '')
+              if (msg.includes('404') || msg.includes('Not Found') || msg.includes('NoSuchKey')) {
+                return { exists: false, size: null, sha256: null }
+              }
+              throw err
+            }
+          }
+
+          async function cdnSha256Fn(name) {
+            const url = `${CDN_BASE}/${encodeURIComponent(name)}?cb=${Date.now()}`
+            const res = await fetch(url, { method: 'GET', redirect: 'follow' })
+            if (!res.ok) throw new Error(`HTTP ${res.status} fetching ${url}`)
+            const hash = crypto.createHash('sha256')
+            for await (const chunk of res.body) {
+              hash.update(chunk)
+            }
+            return hash.digest('hex').toLowerCase()
+          }
+
+          async function healFn(item, reason) {
+            console.warn(`[AUTO-HEAL] Triggered for ${item.name}: ${reason}`)
+            const tmpFile = path.join(os.tmpdir(), `heal-${Date.now()}-${item.name}`)
+            const ghUrl = `https://github.com/${REPO}/releases/download/${TAG}/${encodeURIComponent(item.name)}`
+            try {
+              const res = await fetch(ghUrl, { method: 'GET', redirect: 'follow' })
+              if (!res.ok) throw new Error(`GH download HTTP ${res.status}`)
+              const hash = crypto.createHash('sha256')
+              const ws = fs.createWriteStream(tmpFile)
+              for await (const chunk of res.body) {
+                hash.update(chunk)
+                ws.write(chunk)
+              }
+              await new Promise((resolve, reject) => {
+                ws.on('finish', resolve)
+                ws.on('error', reject)
+                ws.end()
+              })
+              const actualSha = hash.digest('hex').toLowerCase()
+              if (item.sha256 && actualSha !== item.sha256) {
+                throw new Error(`GH asset SHA mismatch before upload: ${actualSha} != ${item.sha256}`)
+              }
+
+              execFileSync(
+                'aws',
+                [
+                  's3',
+                  'cp',
+                  tmpFile,
+                  `s3://${R2_BUCKET}/firefly-resources/${item.name}`,
+                  '--endpoint-url',
+                  R2_ENDPOINT,
+                  '--cache-control',
+                  'public, max-age=31536000, immutable',
+                  '--metadata',
+                  `sha256=${actualSha}`
+                ],
+                { stdio: 'inherit' }
+              )
+              console.log(`✅ [AUTO-HEAL] Re-synced ${item.name} -> R2 (sha256=${actualSha})`)
+            } finally {
+              if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile)
+            }
+          }
+
+          async function run() {
+            const { failures: originFailures, healed, r2Sha256MetaMissing } = await verifyTargetsAgainstOrigins(
+              targets.values(),
+              {
+                ghMap,
+                r2HeadMetaFn,
+                cdnSha256Fn,
+                healFn: autoHeal ? healFn : undefined,
+                budgetMs: 12 * 60 * 1000
+              }
+            )
+            const allFailures = [...collectFailures, ...originFailures]
+            console.log(
+              `[verify-and-auto-heal-r2] Checked ${targets.size} assets | healed=${healed.length} | r2MetaMissing=${r2Sha256MetaMissing}`
+            )
+            if (healed.length > 0) {
+              for (const h of healed) console.log(`  🩹 Healed: ${h.name} (${h.reason})`)
+            }
+            if (allFailures.length > 0) {
+              console.error(`[verify-and-auto-heal-r2] FAILED with ${allFailures.length} error(s):`)
+              for (const f of allFailures) console.error('  -', f)
+              process.exit(1)
+            }
+            console.log('[verify-and-auto-heal-r2] ALL PASSED.')
           }
 
           run().catch(err => {

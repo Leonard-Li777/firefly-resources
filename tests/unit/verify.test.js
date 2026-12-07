@@ -159,3 +159,45 @@ describe('verify（发版前置校验）', () => {
     expect(result.errors.some(e => e.includes('ffmpeg'))).toBe(true)
   })
 })
+
+describe('verifyTargetsAgainstOrigins — 同体积 SHA-256 漂移检测与 R2 自动自愈', () => {
+  const { verifyTargetsAgainstOrigins } = require('../../lib/integrity')
+
+  it('R2 同体积但流式 SHA-256 漂移时：无 healFn 报错拦截，有 healFn 时自动自愈通过', async () => {
+    const expectedSha = '6462440e4f326428b07abea5425ebe06c252ec49a0fa317749e7484f17084714'
+    const driftedSha = '3a15ccac9f941a745f2c91e75d56e1a6bfdf1a53538dec56555833569dabacf4'
+    const item = {
+      id: 'nsfw-img',
+      ver: '1.0.1',
+      plat: 'default',
+      name: 'nsfw-img-d1a5b4e4-1.0.1.zip',
+      size: 10300301,
+      sha256: expectedSha
+    }
+    const ghMap = new Map([[item.name, { size: item.size, sha256: expectedSha }]])
+    const r2HeadMetaFn = async () => ({ exists: true, size: item.size, sha256: null })
+    const cdnSha256Fn = async () => driftedSha
+
+    const failRes = await verifyTargetsAgainstOrigins([item], {
+      ghMap,
+      r2HeadMetaFn,
+      cdnSha256Fn
+    })
+    expect(failRes.failures).toHaveLength(1)
+    expect(failRes.failures[0]).toContain('[R2_SHA_MISMATCH]')
+    expect(failRes.healCandidates).toHaveLength(1)
+
+    const healedItems = []
+    const healRes = await verifyTargetsAgainstOrigins([item], {
+      ghMap,
+      r2HeadMetaFn,
+      cdnSha256Fn,
+      healFn: async target => {
+        healedItems.push(target.name)
+      }
+    })
+    expect(healRes.failures).toHaveLength(0)
+    expect(healRes.healed).toHaveLength(1)
+    expect(healedItems).toEqual([item.name])
+  })
+})
