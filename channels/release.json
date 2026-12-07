@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "channel": "release",
   "repo": "Leonard-Li777/firefly-resources",
-  "updatedAt": "2026-12-06T19:35:11.886Z",
+  "updatedAt": "2026-12-07T00:24:40.759Z",
   "current": {
     "commitSha": "0000000000000000000000000000000000000000",
     "promotedAt": "2026-12-01T22:10:21.289Z",
@@ -13,28 +13,28 @@
         "assets": {
           "linux-arm64": {
             "name": "firefly-omni-v0.1.9-linux-arm64.tar.gz",
-            "sha256": "3eadccf9a219a91d5c51b04eeb1bad53d46cfd0ea559ceef98e96b9134e9930e",
-            "size": 47261500
+            "sha256": "6dd59cb032189795701feb64efc7a5e2bce189a5f0e47b06e025fef20a008978",
+            "size": 47243886
           },
           "linux-x64": {
             "name": "firefly-omni-v0.1.9-linux-x64.tar.gz",
-            "sha256": "572bf4572b815952811c1e1ec4b960b3dc547cb322a79dcaf934118f68942b58",
-            "size": 46807033
+            "sha256": "17bcf0b6cb1349a5616d4438b8de288fe4fe8396d50f0482003f395889fbf65a",
+            "size": 46804551
           },
           "darwin-arm64": {
             "name": "firefly-omni-v0.1.9-darwin-arm64.tar.gz",
-            "sha256": "91b3b9fb11e7308277404ced909f78202b5690755efe55e918c1988eaa55fac7",
-            "size": 55170879
+            "sha256": "d11248274259f1dd46993aa7851a96e4c5ab06affd82936ac100ab336ee6e794",
+            "size": 55171539
           },
           "darwin-x64": {
             "name": "firefly-omni-v0.1.9-darwin-x64.tar.gz",
-            "sha256": "6e1826d2521b054d2b7bae4cb10374fde4098871cda11f2e4ba8cd76fc1e06a8",
-            "size": 57829793
+            "sha256": "a0fd6b1cbc71b3c3af3f3a12a0a32fa2662ced28d3d69d54c84090130223d5e2",
+            "size": 57833105
           },
           "win32-x64": {
             "name": "firefly-omni-v0.1.9-win32-x64.zip",
-            "sha256": "7028dd061daa469e3a8c102026e6cb20ff6ec9873108d8e2323f5635cdcffcf7",
-            "size": 43829775
+            "sha256": "9656d02b5cfbaba4446674cd146e444bd25c389780eec8330257b57ea29b3a41",
+            "size": 43833359
           }
         }
       },
