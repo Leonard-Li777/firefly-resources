@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-06T20:16:33.111Z",
+  "updatedAt": "2026-12-08T01:47:49.508Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -355,25 +355,8 @@
     },
     "llama-cpp": {
       "type": "engine",
-      "latest": "b13034",
+      "latest": "b13056",
       "versions": {
-        "b13024": {
-          "darwin-arm64": {
-            "name": "llama-cpp-b13024-darwin-arm64.tar.gz",
-            "sha256": "275b536fe986487c7f69520e4f1e7296069da98a462576ff74ea340c4ab42ad1",
-            "size": 17089101
-          },
-          "darwin-x64": {
-            "name": "llama-cpp-b13024-darwin-x64.tar.gz",
-            "sha256": "3ac777f28aac1515af52f1bbd45fb5015dd76b725beedc0f047d733c5f3b0cba",
-            "size": 12802884
-          },
-          "win32-x64": {
-            "name": "llama-cpp-b13024-win32-x64.zip",
-            "sha256": "d081e58e8c7428774e6bb512cc0c68f35bb274c145e49186369edb1ddba7364a",
-            "size": 25631335
-          }
-        },
         "b13034": {
           "darwin-arm64": {
             "name": "llama-cpp-b13034-darwin-arm64.tar.gz",
@@ -389,6 +372,23 @@
             "name": "llama-cpp-b13034-win32-x64.zip",
             "sha256": "63b7306efe1bdafedb0915c3f1f2f0d5c001da19f560b52b3ce2f5662a79af93",
             "size": 25631207
+          }
+        },
+        "b13056": {
+          "darwin-arm64": {
+            "name": "llama-cpp-b13056-darwin-arm64.tar.gz",
+            "sha256": "e85d607fc55a8bc051df0238c930c7432756f93bf31623ad06a346dea1fc86b1",
+            "size": 17197683
+          },
+          "darwin-x64": {
+            "name": "llama-cpp-b13056-darwin-x64.tar.gz",
+            "sha256": "8a2e85ad4723a6a18df25967ec350ed8bfcede56b3b39426d41496af8b56a366",
+            "size": 12806597
+          },
+          "win32-x64": {
+            "name": "llama-cpp-b13056-win32-x64.zip",
+            "sha256": "9cbd45d376128061f586b3c84b964ea85161a956607d4d6297f94b2780451a09",
+            "size": 25635717
           }
         }
       }
