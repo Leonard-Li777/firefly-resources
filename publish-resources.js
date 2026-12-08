@@ -4,11 +4,12 @@
  * 发布脚本 CLI
  * 用法：
  *   node publish-resources.js --manifest <json> [--keep N] [--dry-run] [--repo owner/repo] [--tag resources] [--offline]
- *   node publish-resources.js --upstream <ids|all> [--keep N] [--dry-run] [--offline]
+ *   node publish-resources.js --upstream <ids|all> [--discover] [--keep N] [--dry-run] [--offline]
  *   node publish-resources.js --help
  *
  * --manifest：手工/迁移发布清单（assets 可给本地路径，缺路径时走在线来源自动下载）。
- * --upstream：按 sources/<id>.json 的上游规则构造清单，以 index 中的当前版本重新拉取资产并对账重发；
+ * --upstream：按 sources/<id>.json 的上游规则构造清单，默认以 index 中的当前版本重新拉取资产并对账重发；
+ *             传入 --discover 时按 provider 语义通过 gh release list 发现最新上游版本并生成升级清单；
  *             all 只覆盖「在线 + 声明 platforms/assetMap + 非 deprecated」子集，跳过项逐条打印原因。
  * 在线来源：manifest 中未提供 version 且 sources 声明 upstream.kind==='online' 的资源，
  * 自动取上游最新构建日期作为版本（master-YYYYMMDD）；本地缺失平台资产时自动
@@ -97,18 +98,126 @@ function latestIndexVersion(index, resourceId) {
 }
 
 /**
+ * 通过 `gh release list` 获取仓库最近若干条 Release 元数据（供 --upstream --discover 按 provider 发现新版本）
+ *
+ * @param {string} repo GitHub 仓库 owner/repo
+ * @param {number} [limit=30] 拉取条数上限
+ * @returns {Array<{ tagName: string, isDraft?: boolean, isPrerelease?: boolean }>}
+ */
+function listGitHubReleases(repo, limit = 30) {
+  const res = spawnSync(
+    'gh',
+    ['release', 'list', '--repo', repo, '--json', 'tagName,isDraft,isPrerelease', '--limit', String(limit)],
+    { encoding: 'utf8', windowsHide: true }
+  )
+  if (res.status !== 0) {
+    throw new Error(
+      `gh release list 失败（${repo}）：${(res.stderr || res.stdout || '').trim() || `exit=${res.status}`}`
+    )
+  }
+  const parsed = JSON.parse(res.stdout || '[]')
+  return Array.isArray(parsed) ? parsed : []
+}
+
+/**
+ * 按 provider 语义从上游发现最新可用版本号 (#60)
+ *
+ * 严格跳过 draft 与 prerelease（除非 provider 显式声明固定 tag），
+ * 不同 provider 按其索引版本命名约定归一化返回：
+ * - BtbN/FFmpeg-Builds: 走 upstream.getBtbNMasterVersion()
+ * - firefly-omni-release: 匹配 ^v?(\d+\.\d+\.\d+...) → vX.Y.Z
+ * - firefly-ai-engine-release: 优先匹配 ai-engine-vX.Y.Z，回退 vX.Y.Z → vX.Y.Z
+ * - llama-compat-release: 匹配 (?:llama-compat-|llama-)?(b\d+) → bNNNNN
+ * - github-release / firefly-omni-ci-resources: 固定 up.tag 或首个匹配 tagPrefix 的正式 tag
+ *
+ * @param {object} opts
+ * @param {object} opts.source sources/<id>.json 内容
+ * @param {Function} [opts.listReleases] 依赖注入的 release 列表查询函数（便于单测）
+ * @param {Function} [opts.getBtbNVersion] 依赖注入的 BtbN 版本解析函数
+ * @returns {Promise<string|null>}
+ */
+async function discoverLatestUpstreamVersion({
+  source,
+  listReleases = listGitHubReleases,
+  getBtbNVersion = () => upstream.getBtbNMasterVersion()
+}) {
+  const up = source && source.upstream
+  if (!up || up.kind !== 'online') return null
+  const provider = up.provider
+
+  if (provider === 'BtbN/FFmpeg-Builds') {
+    return getBtbNVersion()
+  }
+
+  if (!up.repo) return up.tag || null
+
+  if (provider === 'firefly-omni-ci-resources' && up.tag) {
+    return up.tag
+  }
+
+  const releases = await listReleases(up.repo)
+  const official = (Array.isArray(releases) ? releases : []).filter(
+    r => r && r.tagName && !r.isDraft && !r.isPrerelease
+  )
+
+  if (provider === 'firefly-omni-release') {
+    for (const r of official) {
+      const m = String(r.tagName).match(/^v?(\d+\.\d+\.\d+(?:[-+][\w.-]+)?)$/)
+      if (m) return `v${m[1]}`
+    }
+    return null
+  }
+
+  if (provider === 'firefly-ai-engine-release') {
+    // 共享 monorepo 上优先匹配 ai-engine-v* 前缀，避免误采主仓其它 tag
+    for (const r of official) {
+      const m = String(r.tagName).match(/^ai-engine-v?(\d+\.\d+\.\d+(?:[-+][\w.-]+)?)$/)
+      if (m) return `v${m[1]}`
+    }
+    for (const r of official) {
+      const m = String(r.tagName).match(/^v?(\d+\.\d+\.\d+(?:[-+][\w.-]+)?)$/)
+      if (m) return `v${m[1]}`
+    }
+    return null
+  }
+
+  if (provider === 'llama-compat-release') {
+    for (const r of official) {
+      const m = String(r.tagName).match(/^(?:llama-compat-|llama-)?(b\d+)$/i)
+      if (m) return m[1].toLowerCase()
+    }
+    return null
+  }
+
+  if (provider === 'github-release' || provider === 'firefly-omni-ci-resources') {
+    const prefix = typeof up.tagPrefix === 'string' ? up.tagPrefix : ''
+    for (const r of official) {
+      if (!prefix || String(r.tagName).startsWith(prefix)) {
+        return String(r.tagName)
+      }
+    }
+    return up.tag || null
+  }
+
+  return null
+}
+
+/**
  * 由 sources 构造发布清单（--upstream 模式）
  *
- * 语义：按索引中的当前版本，从各资源声明的上游来源重新拉取资产并归档发布，
- * 用于「远端资产缺失/漂移时的对账重发」；新版本的生产仍由各资源自己的构建流水线驱动。
+ * 语义：默认按索引中的当前版本，从各资源声明的上游来源重新拉取资产并归档发布，
+ * 用于「远端资产缺失/漂移时的对账重发」；当 discover=true (--discover) 时，
+ * 按 provider 语义通过 gh release list 主动发现最新上游版本。
  *
  * @param {object} opts
  * @param {string} opts.sourcesRoot sources 目录
  * @param {object} opts.index 当前索引
  * @param {string[]} [opts.ids] 指定资源 ID；缺省 = 全部可自动发布资源
  * @param {string} [opts.version] 仅在指定单个资源时允许强制版本
+ * @param {boolean} [opts.discover=false] 是否启用按 provider 的上游新版本发现
  * @param {boolean} [opts.strict] 缺省按 ids 自动判定：all → 宽松（跳过项列明），显式 id → 严格（不可静默跳过）
- * @param {Function} [opts.resolveOnlineVersion] 索引无版本且上游无 tag 时的兜底解析
+ * @param {Function} [opts.listReleases] 依赖注入的 gh release list 适配器
+ * @param {Function} [opts.resolveOnlineVersion] 索引无版本或 discover=true 时的在线版本解析器
  * @returns {Promise<{manifest: object, skipped: Array<{resourceId: string, reason: string}>, problems: Array<{resourceId: string, reason: string}>}>}
  */
 async function buildUpstreamManifest({
@@ -116,13 +225,11 @@ async function buildUpstreamManifest({
   index,
   ids,
   version,
+  discover = false,
   strict,
-  resolveOnlineVersion = async ({ source }) => {
-    if (source && source.upstream && source.upstream.provider === 'BtbN/FFmpeg-Builds') {
-      return upstream.getBtbNMasterVersion()
-    }
-    return null
-  }
+  listReleases = listGitHubReleases,
+  resolveOnlineVersion = async ({ source }) =>
+    discoverLatestUpstreamVersion({ source, listReleases })
 }) {
   const allIds = listSourceIds(sourcesRoot)
   const idList = Array.isArray(ids)
@@ -172,8 +279,14 @@ async function buildUpstreamManifest({
       reportSkip(resourceId, '上游未声明平台清单/资产映射（直链或手工来源）')
       continue
     }
-    const resolvedVersion = version || latestIndexVersion(index, resourceId) || up.tag || null
-    const finalVersion = resolvedVersion || (await resolveOnlineVersion({ source, resourceId }))
+    let finalVersion = version || null
+    if (!finalVersion && discover) {
+      finalVersion = await resolveOnlineVersion({ source, resourceId })
+    }
+    if (!finalVersion) {
+      const resolvedVersion = latestIndexVersion(index, resourceId) || up.tag || null
+      finalVersion = resolvedVersion || (await resolveOnlineVersion({ source, resourceId }))
+    }
     if (!finalVersion) {
       const reason = '无法确定版本：索引无记录，上游也未声明 tag，且无自动版本解析规则'
       if (strictMode) problems.push({ resourceId, reason })
@@ -212,6 +325,7 @@ async function main() {
 
 可选：
   --force        强制覆盖模式（允许覆写已存在版本资产与更新 sha256）
+  --discover     配合 --upstream 启用：按 provider 语义通过 gh release list 发现最新上游版本
   --keep N       保留资源历史版本数（默认 2 = 当前最新 + 上一版；传 0 关闭裁剪）
   --dry-run      只计算并更新清单摘要，不执行上传
   --offline      禁用在线来源的自动下载/版本解析（本地缺失→计入 missing）
@@ -239,6 +353,7 @@ async function main() {
       index,
       ids,
       version: typeof opts.version === 'string' ? opts.version : undefined,
+      discover: !!opts.discover && !offline,
       strict: !(ids.length === 1 && ids[0] === 'all')
     })
     for (const s of built.skipped) console.log(`[upstream] 跳过 ${s.resourceId}：${s.reason}`)
@@ -378,4 +493,11 @@ if (require.main === module) {
   })
 }
 
-module.exports = { buildUpstreamManifest, platformMapOf, extOf, latestIndexVersion }
+module.exports = {
+  buildUpstreamManifest,
+  discoverLatestUpstreamVersion,
+  listGitHubReleases,
+  platformMapOf,
+  extOf,
+  latestIndexVersion
+}

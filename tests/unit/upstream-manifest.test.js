@@ -3,7 +3,12 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
-import { buildUpstreamManifest, extOf, platformMapOf } from '../../publish-resources.js'
+import {
+  buildUpstreamManifest,
+  discoverLatestUpstreamVersion,
+  extOf,
+  platformMapOf
+} from '../../publish-resources.js'
 
 function makeSources(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'upstream-manifest-'))
@@ -210,5 +215,96 @@ describe('buildUpstreamManifest（--upstream 清单构造）', () => {
     expect(extOf('a.tar.xz', 'BtbN/FFmpeg-Builds')).toBe('zip')
     expect(platformMapOf({ upstream: { assetMap: { a: 'b' } } })).toEqual({ a: 'b' })
     expect(platformMapOf({ upstream: { kind: 'manual' } })).toBeNull()
+  })
+
+  it('discover=true (#60)：按 provider 语义从 gh release list 发现最新正式版（忽略 draft/prerelease）', async () => {
+    const sourcesRoot = makeSources({
+      'firefly-omni': {
+        resourceId: 'firefly-omni',
+        type: 'engine',
+        upstream: {
+          kind: 'online',
+          provider: 'firefly-omni-release',
+          repo: 'Leonard-Li777/firefly-omni',
+          assetMap: { 'win32-x64': 'firefly-omni-windows-x86_64.zip' }
+        }
+      },
+      'firefly-ai-engine': {
+        resourceId: 'firefly-ai-engine',
+        type: 'engine',
+        upstream: {
+          kind: 'online',
+          provider: 'firefly-ai-engine-release',
+          repo: 'Leonard-Li777/firefly-ai-folder',
+          assetMap: { 'win32-x64': 'firefly-ai-engine-windows-x64.zip' }
+        }
+      },
+      'llama-cpp': {
+        resourceId: 'llama-cpp',
+        type: 'engine',
+        upstream: {
+          kind: 'online',
+          provider: 'llama-compat-release',
+          repo: 'Leonard-Li777/firefly-ai-folder',
+          assetMap: { 'win32-x64': 'llama-{tag}-bin-win-cpu-x64.zip' }
+        }
+      }
+    })
+
+    const fakeListReleases = repo => {
+      if (repo === 'Leonard-Li777/firefly-omni') {
+        return [
+          { tagName: 'v0.2.0-rc1', isDraft: false, isPrerelease: true },
+          { tagName: 'v0.1.10', isDraft: false, isPrerelease: false },
+          { tagName: 'v0.1.9', isDraft: false, isPrerelease: false }
+        ]
+      }
+      if (repo === 'Leonard-Li777/firefly-ai-folder') {
+        return [
+          { tagName: 'ai-engine-v1.2.0', isDraft: true, isPrerelease: false },
+          { tagName: 'llama-compat-b13500', isDraft: false, isPrerelease: false },
+          { tagName: 'ai-engine-v1.1.0', isDraft: false, isPrerelease: false },
+          { tagName: 'v4.0.3', isDraft: false, isPrerelease: false }
+        ]
+      }
+      return []
+    }
+
+    const index = indexWith({
+      'firefly-omni': { type: 'engine', latest: 'v0.1.9', versions: { 'v0.1.9': {} } },
+      'firefly-ai-engine': { type: 'engine', latest: 'v1.0.0', versions: { 'v1.0.0': {} } },
+      'llama-cpp': { type: 'engine', latest: 'b13034', versions: { b13034: {} } }
+    })
+
+    const { manifest, problems } = await buildUpstreamManifest({
+      sourcesRoot,
+      index,
+      ids: ['firefly-omni', 'firefly-ai-engine', 'llama-cpp'],
+      discover: true,
+      listReleases: fakeListReleases
+    })
+
+    expect(problems).toEqual([])
+    expect(manifest.resources['firefly-omni'].version).toBe('v0.1.10')
+    expect(manifest.resources['firefly-ai-engine'].version).toBe('v1.1.0')
+    expect(manifest.resources['llama-cpp'].version).toBe('b13500')
+  })
+
+  it('discoverLatestUpstreamVersion 支持 github-release tagPrefix 过滤', async () => {
+    const ver = await discoverLatestUpstreamVersion({
+      source: {
+        upstream: {
+          kind: 'online',
+          provider: 'github-release',
+          repo: 'org/tool',
+          tagPrefix: 'tool-'
+        }
+      },
+      listReleases: () => [
+        { tagName: 'other-1.0', isDraft: false, isPrerelease: false },
+        { tagName: 'tool-2.1.0', isDraft: false, isPrerelease: false }
+      ]
+    })
+    expect(ver).toBe('tool-2.1.0')
   })
 })
