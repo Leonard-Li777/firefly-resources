@@ -82,7 +82,7 @@
     },
     "a42b0c8f": {
       "type": "data",
-      "latest": "INT8-v6",
+      "latest": "INT8-v7",
       "versions": {
         "INT8-v5": {
           "default": {
