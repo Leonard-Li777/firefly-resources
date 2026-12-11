@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-11T13:39:06.520Z",
+  "updatedAt": "2026-12-11T14:23:19.863Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -85,7 +85,7 @@
         "1.1.6": {
           "default": {
             "name": "emb-pro-391b9a03-1.1.6.zip",
-            "sha256": "b579a443c6a33b5745b6b8c419b13ef273f7d0ea6738470b714f998de2932dae",
+            "sha256": "9af0d453ba557b5394f7879966f7db5a36ebff2abb3f0a74ddf733558bf8a9e6",
             "size": 293127351
           }
         }
@@ -350,8 +350,8 @@
         "INT8-v12": {
           "default": {
             "name": "chinese-clip-int8-v12.zip",
-            "sha256": "8889e3c9faab483b6e7da6cfe75e2df93226493ba1621c253ea12baad951c757",
-            "size": 247846083,
+            "sha256": "90a30c862b65c9cdf716f045762ae03504133e343592892b73a838b6b32c43b3",
+            "size": 247842040,
             "files": [
               {
                 "name": "chinese-clip-vit-b-16-int8.onnx",
@@ -375,8 +375,8 @@
               },
               {
                 "name": "vocab_v.meta.json",
-                "size": 628089,
-                "sha256": "e2a276e9b8fc641019b86ea1fe6efde57ed5ef264690a49f07f25c815316ae9c"
+                "size": 624046,
+                "sha256": "4dbf56d7973757d0357802f9cb969612b86e720eeaeab988f68324725d28f35d"
               }
             ]
           }
@@ -444,8 +444,8 @@
         "INT8-v8": {
           "default": {
             "name": "mobile-clip-int8-v8.zip",
-            "sha256": "671ae9790b5c305413efb548a00e43bbe319479e9835fa45a6765171f39143b9",
-            "size": 94716786,
+            "sha256": "addd1d848c88016df5fcd951bcff66e2d8e1672d22a42ec060a504a2e89d6f30",
+            "size": 94717312,
             "files": {}
           }
         }
@@ -559,8 +559,8 @@
         "1.1.9": {
           "default": {
             "name": "firefly-offline-bundle-1.1.9.zip",
-            "sha256": "516b764bd918cc5f0a0b1983905e032093ffe3e082e585a3e2ed79e549cab0c5",
-            "size": 1268723481
+            "sha256": "e050af81f5396cfb52b388c73e2ee0e814efecf6a4ccb3f4de2246ea76272db7",
+            "size": 1268719966
           }
         }
       }
