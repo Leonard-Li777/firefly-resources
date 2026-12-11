@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-11T01:07:05.008Z",
+  "updatedAt": "2026-12-11T03:08:28.280Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -38,7 +38,7 @@
     },
     "391b9a03": {
       "type": "data",
-      "latest": "1.1.2",
+      "latest": "1.1.3",
       "versions": {
         "1.1.0": {
           "default": {
@@ -58,6 +58,13 @@
           "default": {
             "name": "emb-pro-391b9a03-1.1.2.zip",
             "sha256": "0d3b1c0c2ce7e3b8f69204f383fdb96052d2afda636b5d095dd82823a0fb6198",
+            "size": 293127351
+          }
+        },
+        "1.1.3": {
+          "default": {
+            "name": "emb-pro-391b9a03-1.1.3.zip",
+            "sha256": "79d4f43426a65d3525e971dbe96e184f0d2f9d6d64606f93b5e06117c2a30fe2",
             "size": 293127351
           }
         }
@@ -89,7 +96,7 @@
     },
     "a42b0c8f": {
       "type": "data",
-      "latest": "INT8-v8",
+      "latest": "INT8-v9",
       "versions": {
         "INT8-v5": {
           "default": {
@@ -216,12 +223,46 @@
               }
             ]
           }
+        },
+        "INT8-v9": {
+          "default": {
+            "name": "chinese-clip-int8-v9.zip",
+            "sha256": "90a30c862b65c9cdf716f045762ae03504133e343592892b73a838b6b32c43b3",
+            "size": 247842040,
+            "files": [
+              {
+                "name": "chinese-clip-vit-b-16-int8.onnx",
+                "size": 89448944,
+                "sha256": "bf37c26e5b9174f5a2084a7a67ebf1827cfea440fd55f642ab1de23b1eb10121"
+              },
+              {
+                "name": "cn_clip_text.onnx",
+                "size": 153221930,
+                "sha256": "dcde5ef0a62c052b3418587e118978cb61f57ca77d77e49638dd5af21e0a20db"
+              },
+              {
+                "name": "cn_clip_vocab.txt",
+                "size": 109540,
+                "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+              },
+              {
+                "name": "vocab_v.f16",
+                "size": 4436992,
+                "sha256": "1a35c96537c1c5fd9f33af32bf61e99109acc82eb276d1b175fc85f30b936030"
+              },
+              {
+                "name": "vocab_v.meta.json",
+                "size": 624046,
+                "sha256": "4dbf56d7973757d0357802f9cb969612b86e720eeaeab988f68324725d28f35d"
+              }
+            ]
+          }
         }
       }
     },
     "a892a600": {
       "type": "data",
-      "latest": "INT8-v4",
+      "latest": "INT8-v5",
       "versions": {
         "INT8": {
           "default": {
@@ -249,6 +290,14 @@
           "default": {
             "name": "mobile-clip-int8-v4.zip",
             "sha256": "4dbbe8b2daaf6225e6ea69168652532348ad007bfa8e324c65002728680d4961",
+            "size": 94717312,
+            "files": {}
+          }
+        },
+        "INT8-v5": {
+          "default": {
+            "name": "mobile-clip-int8-v5.zip",
+            "sha256": "034b1dd6e066cbe2f547664e69217607464793b9b40cb82c23237ed12126b092",
             "size": 94717312,
             "files": {}
           }
@@ -351,20 +400,20 @@
     },
     "offline-bundle": {
       "type": "bundle",
-      "latest": "1.1.5",
+      "latest": "1.1.6",
       "versions": {
-        "1.1.4": {
-          "default": {
-            "name": "firefly-offline-bundle-1.1.4.zip",
-            "sha256": "8ccb105037498984a6d45b55847e2f492ed4d5ddc3255a69d0b9ca9f5e1f4549",
-            "size": 1268719958
-          }
-        },
         "1.1.5": {
           "default": {
             "name": "firefly-offline-bundle-1.1.5.zip",
             "sha256": "b81da94feb1a12305f1028e16b1670e524c374c3cdd385fd6b968432781aa9cd",
             "size": 1268719963
+          }
+        },
+        "1.1.6": {
+          "default": {
+            "name": "firefly-offline-bundle-1.1.6.zip",
+            "sha256": "649a1a0daa13ff7ecc7c2b3e38b270305ec096c7408d898cfe7044c9b7777b9c",
+            "size": 1268719962
           }
         }
       }
