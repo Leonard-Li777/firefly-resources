@@ -107,7 +107,16 @@ function latestIndexVersion(index, resourceId) {
 function listGitHubReleases(repo, limit = 30) {
   const res = spawnSync(
     'gh',
-    ['release', 'list', '--repo', repo, '--json', 'tagName,isDraft,isPrerelease', '--limit', String(limit)],
+    [
+      'release',
+      'list',
+      '--repo',
+      repo,
+      '--json',
+      'tagName,isDraft,isPrerelease',
+      '--limit',
+      String(limit)
+    ],
     { encoding: 'utf8', windowsHide: true }
   )
   if (res.status !== 0) {
@@ -480,6 +489,15 @@ async function main() {
     for (const m of summary.r2Uploaded) console.log(`  ☁️↑ [R2] ${m.name} (${m.size} B)`)
     for (const m of summary.r2Skipped) console.log(`  ☁️• [R2] 已存在，跳过 ${m.name}`)
     for (const m of summary.r2Errors) console.log(`  ☁️✗ [R2] 错误 ${m.name}: ${m.message}`)
+  }
+  if (summary.cdnPurge && !summary.cdnPurge.skipped) {
+    const cf = summary.cdnPurge.cloudflare || { configured: false, purged: 0 }
+    const eo = summary.cdnPurge.edgeone || { configured: false, purged: 0 }
+    const errs = summary.cdnPurge.errors || []
+    console.log(
+      `[publish-cdn] 双层缓存刷新：Cloudflare ${cf.configured ? cf.purged + ' 条' : '未配置'}，EdgeOne ${eo.configured ? eo.purged + ' 条' : '未配置'}，错误 ${errs.length}`
+    )
+    for (const e of errs) console.log(`  ⚠️ [CDN] ${e}`)
   }
   console.log(`[publish] 索引已更新：${summary.indexUpdatedAt}`)
 

@@ -534,4 +534,119 @@ describe('publishFromManifest（发布管线）', () => {
     expect(gh.deleteAssets).not.toHaveBeenCalled()
     expect(r2.deleteAssets).not.toHaveBeenCalled()
   })
+
+  it('R2 实际上传后自动触发双层 CDN 缓存刷新（透传完整 sha256），skipped 时不触发', async () => {
+    const dir = makeTempDir('publish-cdn-purge-')
+    const indexPath = path.join(dir, 'index.json')
+    fs.writeFileSync(
+      indexPath,
+      JSON.stringify({ schema: 1, containerTag: 'resources', updatedAt: '', resources: {} }),
+      'utf8'
+    )
+    const sourcesRoot = path.join(dir, 'sources')
+    fs.mkdirSync(sourcesRoot)
+
+    const uploadedFile = writeFakeAsset(dir, 'a.zip', 'new-binary-content')
+    const skippedFile = writeFakeAsset(dir, 'b.zip', 'same-binary-content')
+    const gh = makeGhStub()
+    const r2 = {
+      isConfigured: vi.fn(() => true),
+      uploadAsset: vi.fn(async ({ name }) => {
+        if (name.includes('darwin')) return { skipped: true, size: 19 }
+        return { skipped: false, uploaded: true, size: 18 }
+      }),
+      deleteAssets: vi.fn(async () => {})
+    }
+    const cdnPurge = {
+      isConfigured: vi.fn(() => true),
+      purgeUploadedAssets: vi.fn(async assets => ({
+        skipped: false,
+        cloudflare: { configured: true, purged: assets.length * 2, errors: [] },
+        edgeone: { configured: true, purged: assets.length * 2, errors: [] },
+        errors: []
+      }))
+    }
+
+    const summary = await publishFromManifest({
+      manifest: {
+        resources: {
+          ffmpeg: {
+            version: '7.1',
+            ext: 'zip',
+            assets: {
+              'win32-x64': uploadedFile,
+              'darwin-arm64': skippedFile
+            }
+          }
+        }
+      },
+      sourcesRoot,
+      indexPath,
+      dryRun: false,
+      keep: 0,
+      ghClient: gh,
+      r2Client: r2,
+      cdnPurgeClient: cdnPurge,
+      enforceHygieneGuard: false
+    })
+
+    expect(cdnPurge.purgeUploadedAssets).toHaveBeenCalledTimes(1)
+    const purgedArgs = cdnPurge.purgeUploadedAssets.mock.calls[0][0]
+    expect(purgedArgs).toHaveLength(1)
+    expect(purgedArgs[0].name).toBe('ffmpeg-7.1-win32-x64.zip')
+    expect(purgedArgs[0].sha256).toMatch(/^[0-9a-f]{64}$/)
+    expect(summary.cdnPurge.cloudflare.purged).toBe(2)
+    expect(summary.cdnPurge.edgeone.purged).toBe(2)
+  })
+
+  it('CDN 刷新抛出异常时不阻断 index.json 落盘，并记录到 summary.cdnPurge.errors', async () => {
+    const dir = makeTempDir('publish-cdn-err-')
+    const indexPath = path.join(dir, 'index.json')
+    fs.writeFileSync(
+      indexPath,
+      JSON.stringify({ schema: 1, containerTag: 'resources', updatedAt: '', resources: {} }),
+      'utf8'
+    )
+    const sourcesRoot = path.join(dir, 'sources')
+    fs.mkdirSync(sourcesRoot)
+
+    const localAsset = writeFakeAsset(dir, 'c.zip', 'content-c')
+    const gh = makeGhStub()
+    const r2 = {
+      isConfigured: vi.fn(() => true),
+      uploadAsset: vi.fn(async () => ({ skipped: false, uploaded: true, size: 9 })),
+      deleteAssets: vi.fn(async () => {})
+    }
+    const cdnPurge = {
+      isConfigured: vi.fn(() => true),
+      purgeUploadedAssets: vi.fn(async () => {
+        throw new Error('CDN network timeout')
+      })
+    }
+
+    const summary = await publishFromManifest({
+      manifest: {
+        resources: {
+          ffmpeg: {
+            version: '7.2',
+            ext: 'zip',
+            assets: { 'win32-x64': localAsset }
+          }
+        }
+      },
+      sourcesRoot,
+      indexPath,
+      dryRun: false,
+      keep: 0,
+      ghClient: gh,
+      r2Client: r2,
+      cdnPurgeClient: cdnPurge,
+      enforceHygieneGuard: false
+    })
+
+    expect(summary.errors).toHaveLength(0)
+    expect(summary.cdnPurge.errors).toEqual(['CDN network timeout'])
+    const saved = JSON.parse(fs.readFileSync(indexPath, 'utf8'))
+    expect(saved.resources.ffmpeg.latest).toBe('7.2')
+  })
 })
