@@ -200,4 +200,38 @@ describe('verifyTargetsAgainstOrigins — 同体积 SHA-256 漂移检测与 R2 �
     expect(healRes.healed).toHaveLength(1)
     expect(healedItems).toEqual([item.name])
   })
+
+  it('超大资产 (>250MB) 缺失 x-amz-meta-sha256 时不得静默放行：无 healFn 报 [R2_META_SHA_MISSING]，有 healFn 触发自愈', async () => {
+    const expectedSha = '3419eff83882b60a0c9c49e4a1a4f0432c6fb3e738c3fe4f37917e8759b4ec5e'
+    const bigItem = {
+      id: 'offline-bundle',
+      ver: '4.1.3',
+      plat: 'default',
+      name: 'firefly-offline-bundle-4.1.3.zip',
+      size: 1268723486,
+      sha256: expectedSha
+    }
+    const ghMap = new Map([[bigItem.name, { size: bigItem.size, sha256: expectedSha }]])
+    const r2HeadMetaFn = async () => ({ exists: true, size: bigItem.size, sha256: null })
+
+    const failRes = await verifyTargetsAgainstOrigins([bigItem], {
+      ghMap,
+      r2HeadMetaFn
+    })
+    expect(failRes.failures).toHaveLength(1)
+    expect(failRes.failures[0]).toContain('[R2_META_SHA_MISSING]')
+    expect(failRes.healCandidates).toHaveLength(1)
+
+    const healedItems = []
+    const healRes = await verifyTargetsAgainstOrigins([bigItem], {
+      ghMap,
+      r2HeadMetaFn,
+      healFn: async target => {
+        healedItems.push(target.name)
+      }
+    })
+    expect(healRes.failures).toHaveLength(0)
+    expect(healRes.healed).toHaveLength(1)
+    expect(healedItems).toEqual([bigItem.name])
+  })
 })
