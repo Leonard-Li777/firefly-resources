@@ -6,10 +6,6 @@
       "version": "v1.0.6",
       "ext": "zip",
       "assets": {
-        "darwin-arm64": {
-          "path": "/home/runner/work/firefly-ai-engine/firefly-ai-engine/dist/staged-packages/firefly-ai-engine-v1.0.6-darwin-arm64.tar.gz",
-          "ext": "tar.gz"
-        },
         "darwin-x64": {
           "path": "/home/runner/work/firefly-ai-engine/firefly-ai-engine/dist/staged-packages/firefly-ai-engine-v1.0.6-darwin-x64.tar.gz",
           "ext": "tar.gz"
