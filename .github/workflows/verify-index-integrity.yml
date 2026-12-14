@@ -124,6 +124,7 @@ jobs:
   verify-and-auto-heal-r2:
     name: Verify Release Integrity & Auto-Heal R2 Drift (Protected)
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     environment: hot-engines-signing
     if: github.ref == 'refs/heads/release' && github.event_name != 'pull_request'
     steps:
@@ -268,6 +269,32 @@ jobs:
             }
           }
 
+          async function backfillMetaFn(item, actualSha) {
+            execFileSync(
+              'aws',
+              [
+                's3api',
+                'copy-object',
+                '--bucket',
+                R2_BUCKET,
+                '--copy-source',
+                `${R2_BUCKET}/firefly-resources/${encodeURIComponent(item.name)}`,
+                '--key',
+                `firefly-resources/${item.name}`,
+                '--endpoint-url',
+                R2_ENDPOINT,
+                '--metadata-directive',
+                'REPLACE',
+                '--cache-control',
+                'public, max-age=31536000, immutable',
+                '--metadata',
+                `sha256=${actualSha}`
+              ],
+              { stdio: 'pipe' }
+            )
+            console.log(`🏷️ [META-BACKFILL] Stamped sha256 metadata on R2 for ${item.name}`)
+          }
+
           async function run() {
             const { failures: originFailures, healed, r2Sha256MetaMissing } = await verifyTargetsAgainstOrigins(
               targets.values(),
@@ -276,7 +303,8 @@ jobs:
                 r2HeadMetaFn,
                 cdnSha256Fn,
                 healFn: autoHeal ? healFn : undefined,
-                budgetMs: 12 * 60 * 1000
+                backfillMetaFn: autoHeal ? backfillMetaFn : undefined,
+                budgetMs: 25 * 60 * 1000
               }
             )
             const allFailures = [...collectFailures, ...originFailures]
