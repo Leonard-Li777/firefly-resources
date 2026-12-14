@@ -2426,8 +2426,8 @@
         "4.1.3": {
           "default": {
             "name": "firefly-offline-bundle-4.1.3.zip",
-            "sha256": "1d44f8a896f76765391ae7ed12f875a74e4144c01571e30fd9f8cd40f48fa18e",
-            "size": 1268723477
+            "sha256": "e1f1d61896a7b1f6c94f7ff19155c6be8f46a6a09588c8060b21f571028b0ad4",
+            "size": 1268723475
           }
         }
       }
