@@ -380,9 +380,158 @@ describe('publishFromManifest（发布管线）', () => {
     expect(r2.uploadAsset).toHaveBeenCalledWith(
       expect.objectContaining({
         name: 'llama-cpp-b1000-win32-x64.zip',
-        localPath: localAsset
+        localPath: localAsset,
+        sha256: expect.stringMatching(/^[0-9a-f]{64}$/)
       })
     )
     expect(summary.r2Uploaded).toHaveLength(1)
+  })
+
+  it('R2 上传校验 x-amz-meta-sha256：同体积但远端缺失或哈希不匹配时严禁跳过', async () => {
+    const r2 = require('../../lib/r2')
+    const dir = makeTempDir('r2-sha-')
+    const localAsset = writeFakeAsset(dir, 'same-size.zip', 'payload-v2-same-len')
+    const expectedSha = 'a'.repeat(64)
+
+    // 1. 远端同体积但缺失 x-amz-meta-sha256 -> 必须重传并写入 metadata
+    const putHeaders1 = []
+    const reqMissingMeta = vi.fn(async (method, _key, opts) => {
+      if (method === 'HEAD') {
+        return {
+          statusCode: 200,
+          headers: { 'content-length': String(fs.statSync(localAsset).size) }
+        }
+      }
+      if (method === 'PUT') {
+        opts.bodyStream.destroy()
+        putHeaders1.push(opts.headers)
+        return { statusCode: 200, headers: {}, body: '' }
+      }
+      throw new Error(`unexpected ${method}`)
+    })
+    const res1 = await r2.uploadAsset(
+      { localPath: localAsset, name: 'same-size.zip', force: false, sha256: expectedSha },
+      { requestFn: reqMissingMeta }
+    )
+    expect(res1.uploaded).toBe(true)
+    expect(putHeaders1).toHaveLength(1)
+    expect(putHeaders1[0]['x-amz-meta-sha256']).toBe(expectedSha)
+
+    // 2. 远端同体积但哈希不一致 -> 必须重传
+    const putHeaders2 = []
+    const reqWrongSha = vi.fn(async (method, _key, opts) => {
+      if (method === 'HEAD') {
+        return {
+          statusCode: 200,
+          headers: {
+            'content-length': String(fs.statSync(localAsset).size),
+            'x-amz-meta-sha256': 'b'.repeat(64)
+          }
+        }
+      }
+      if (method === 'PUT') {
+        opts.bodyStream.destroy()
+        putHeaders2.push(opts.headers)
+        return { statusCode: 200, headers: {}, body: '' }
+      }
+      throw new Error(`unexpected ${method}`)
+    })
+    const res2 = await r2.uploadAsset(
+      { localPath: localAsset, name: 'same-size.zip', force: false, sha256: expectedSha },
+      { requestFn: reqWrongSha }
+    )
+    expect(res2.uploaded).toBe(true)
+    expect(putHeaders2).toHaveLength(1)
+
+    // 3. 远端同体积且哈希一致 -> 幂等跳过
+    const reqMatching = vi.fn(async method => {
+      if (method === 'HEAD') {
+        return {
+          statusCode: 200,
+          headers: {
+            'content-length': String(fs.statSync(localAsset).size),
+            'x-amz-meta-sha256': expectedSha
+          }
+        }
+      }
+      throw new Error(`should not ${method}`)
+    })
+    const res3 = await r2.uploadAsset(
+      { localPath: localAsset, name: 'same-size.zip', force: false, sha256: expectedSha },
+      { requestFn: reqMatching }
+    )
+    expect(res3.skipped).toBe(true)
+  })
+
+  it('主发布成功但 R2 上传失败（r2Errors 非空）时必须阻断版本裁剪', async () => {
+    const dir = makeTempDir('pub-r2-err-')
+    const sourcesRoot = path.join(dir, 'sources')
+    const indexPath = path.join(dir, 'index.json')
+    fs.mkdirSync(sourcesRoot)
+    fs.writeFileSync(
+      path.join(sourcesRoot, 'llama-cpp.json'),
+      JSON.stringify({ resourceId: 'llama-cpp', type: 'tool' }),
+      'utf8'
+    )
+    // 预置旧版本，正常情况下 keep=1 会将其裁剪
+    fs.writeFileSync(
+      indexPath,
+      JSON.stringify({
+        schemaVersion: 1,
+        tag: 'resources',
+        updatedAt: '2026-01-01T00:00:00Z',
+        resources: {
+          'llama-cpp': {
+            type: 'tool',
+            latest: 'b999',
+            versions: {
+              b999: {
+                'win32-x64': {
+                  name: 'llama-cpp-b999-win32-x64.zip',
+                  sha256: '0'.repeat(64),
+                  size: 100
+                }
+              }
+            }
+          }
+        }
+      }),
+      'utf8'
+    )
+
+    const localAsset = writeFakeAsset(dir, 'llama-win.zip', 'llama-bin-v2')
+    const gh = makeGhStub()
+    const r2 = {
+      isConfigured: vi.fn(() => true),
+      uploadAsset: vi.fn(async () => {
+        throw new Error('R2 503 Service Unavailable')
+      }),
+      deleteAssets: vi.fn(async () => {})
+    }
+
+    const summary = await publishFromManifest({
+      manifest: {
+        resources: {
+          'llama-cpp': {
+            version: 'b1000',
+            ext: 'zip',
+            assets: { 'win32-x64': localAsset }
+          }
+        }
+      },
+      sourcesRoot,
+      indexPath,
+      dryRun: false,
+      keep: 1,
+      ghClient: gh,
+      enforceHygieneGuard: false,
+      r2Client: r2
+    })
+
+    expect(summary.errors).toHaveLength(0)
+    expect(summary.r2Errors).toHaveLength(1)
+    expect(summary.pruneSkipped).toHaveLength(1)
+    expect(gh.deleteAssets).not.toHaveBeenCalled()
+    expect(r2.deleteAssets).not.toHaveBeenCalled()
   })
 })
