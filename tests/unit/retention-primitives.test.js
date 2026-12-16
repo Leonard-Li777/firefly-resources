@@ -135,13 +135,50 @@ describe('Ticket 01: GH ReleaseNotFoundError, asset-level 404 idempotency & non-
 })
 
 describe('Ticket 01: Protected whitelist & dual-slot triple integrity gate', () => {
-  it('protects exact manifests, hot-engines, and narrowed llama compat regex without over-matching', () => {
+  it('protects exact manifests and hot-engines, no longer exempts legacy llama-b* / cudart-llama-*', () => {
     expect(isProtectedAsset('hot-engines/firefly-omni.json')).toBe(true)
     expect(isProtectedAsset('index.json')).toBe(true)
     expect(isProtectedAsset('channels/release.json')).toBe(true)
-    expect(isProtectedAsset('llama-b12918-bin-win-avx2-x64.zip')).toBe(true)
-    expect(isProtectedAsset('cudart-llama-bin-win-cu12.4-x64.zip')).toBe(true)
+    expect(isProtectedAsset('index.html')).toBe(true)
+    expect(isProtectedAsset('llama-b12918-bin-win-avx2-x64.zip')).toBe(false)
+    expect(isProtectedAsset('cudart-llama-bin-win-cu12.4-x64.zip')).toBe(false)
     expect(isProtectedAsset('llama-index-pack-win.zip')).toBe(false)
+  })
+
+  it('collectIntegrityTargets separates ghTargets (current+previous) from r2Targets (index.latest only)', () => {
+    const index = {
+      resources: {
+        omni: {
+          latest: 'v2',
+          versions: {
+            v1: { default: { name: 'omni-v1.zip', sha256: 'aaa', size: 10 } },
+            v2: { default: { name: 'omni-v2.zip', sha256: 'bbb', size: 20 } }
+          }
+        }
+      }
+    }
+    const chan = {
+      current: {
+        resources: {
+          omni: {
+            version: 'v2',
+            assets: { default: { name: 'omni-v2.zip', sha256: 'bbb', size: 20 } }
+          }
+        }
+      },
+      previous: {
+        resources: {
+          omni: {
+            version: 'v1',
+            assets: { default: { name: 'omni-v1.zip', sha256: 'aaa', size: 10 } }
+          }
+        }
+      }
+    }
+    const res = collectIntegrityTargets(index, chan, { isReleaseBranch: true })
+    expect(res.failures).toEqual([])
+    expect([...res.ghTargets.keys()].sort()).toEqual(['omni-v1.zip', 'omni-v2.zip'])
+    expect([...res.r2Targets.keys()]).toEqual(['omni-v2.zip'])
   })
 
   it('collectIntegrityTargets checks current+previous slots, flags triple drift, allows different plat same name', () => {

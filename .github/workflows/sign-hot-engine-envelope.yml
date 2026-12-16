@@ -24,7 +24,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: hot-sign-${{ inputs.engine_id }}
+  group: firefly-resources-r2-mutation
   cancel-in-progress: false
 
 jobs:
@@ -159,5 +159,6 @@ jobs:
             -R Leonard-Li777/firefly-resources \
             --ref release \
             -f dry_run=false \
-            -f keep=2 \
+            -f gh_keep=2 \
+            -f r2_keep=1 \
             -f prune_orphans=true

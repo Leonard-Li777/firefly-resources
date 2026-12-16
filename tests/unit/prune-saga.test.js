@@ -100,6 +100,7 @@ describe('Ticket 02: AC-01~AC-04 A/B retention saga, CAS & orphan cooldown', () 
       keep: 2,
       apply: true,
       enforceEnabled: true,
+      minResourceBaseline: 1,
       maxCasRetries: 3,
       isReleaseBranch: false,
       deps: {
@@ -129,6 +130,7 @@ describe('Ticket 02: AC-01~AC-04 A/B retention saga, CAS & orphan cooldown', () 
       keep: 2,
       apply: true,
       enforceEnabled: true,
+      minResourceBaseline: 1,
       isReleaseBranch: false,
       deps: {
         readIndexFn: () => index,
@@ -154,17 +156,21 @@ describe('Ticket 02: AC-01~AC-04 A/B retention saga, CAS & orphan cooldown', () 
     expect(resPartial.summary.r2Skipped).toBe('no-credentials')
   })
 
-  it('AC-04: rejects keep < 2 with InvalidPruneArgError(exitCode=2) and respects 24h orphan cooldown + whitelist', () => {
+  it('AC-04: rejects r2Keep > ghKeep or invalid keep with InvalidPruneArgError(exitCode=2) and respects 24h orphan cooldown + whitelist', () => {
     const index = make4VerIndex()
-    expect(() => planRetentionAndOrphans({ index, releaseChan: null, keep: 1 })).toThrow(
+    expect(() => planRetentionAndOrphans({ index, releaseChan: null, keep: 0 })).toThrow(
       InvalidPruneArgError
     )
+    expect(() =>
+      planRetentionAndOrphans({ index, releaseChan: null, ghKeep: 1, r2Keep: 2 })
+    ).toThrow(InvalidPruneArgError)
 
     const nowMs = Date.parse('2026-12-02T00:00:00Z')
     const plan = planRetentionAndOrphans({
       index,
       releaseChan: null,
-      keep: 2,
+      ghKeep: 2,
+      r2Keep: 1,
       pruneOrphans: true,
       orphanMinAgeHours: 24,
       nowMs,
@@ -183,7 +189,209 @@ describe('Ticket 02: AC-01~AC-04 A/B retention saga, CAS & orphan cooldown', () 
         { relativeName: 'ancient-orphan.zip', size: 100, lastModified: '2026-11-01T00:00:00Z' }
       ]
     })
-    expect(plan.r2OrphanNames).toEqual(['ancient-orphan.zip'])
+    // legacy llama-b* is now swept as orphan, while hot-engines/ stays protected
+    expect(plan.r2OrphanNames.sort()).toEqual([
+      'ancient-orphan.zip',
+      'llama-b12918-bin-win-avx2-x64.zip'
+    ])
     expect(plan.skippedRecentOrphans).toBe(1)
+  })
+
+  it('AC-05 (I-1): ghKeep=2 & r2Keep=1 deletes N-1 from R2 only, keeps N-1 on GH, and passes Step 3 postCheck', async () => {
+    const index = make4VerIndex()
+    const ghState = new Map(
+      Object.values(index.resources)
+        .flatMap(r => Object.values(r.versions))
+        .flatMap(p => Object.values(p))
+        .map(a => [a.name, { name: a.name, size: a.size, sha256: a.sha256 }])
+    )
+    const r2State = new Map(ghState)
+
+    const res = await executePruneSaga({
+      ghKeep: 2,
+      r2Keep: 1,
+      apply: true,
+      enforceEnabled: true,
+      minResourceBaseline: 1,
+      maxDeleteRatio: 1,
+      isReleaseBranch: false,
+      deps: {
+        readIndexFn: () => index,
+        readChannelFn: () => null,
+        fetchBlobShaFn: () => 'sha-1',
+        pushIndexCasFn: async () => ({ pushed: true }),
+        ghClient: {
+          listAssets: () => [...ghState.values()],
+          deleteAssets: (_r, _t, names) => {
+            for (const n of names) ghState.delete(n)
+            return { deleted: names, skipped404: [] }
+          }
+        },
+        r2Client: {
+          isConfigured: () => true,
+          listObjects: async () =>
+            [...r2State.values()].map(a => ({
+              relativeName: a.name,
+              size: a.size,
+              lastModified: '2026-01-01T00:00:00Z'
+            })),
+          headObjectMeta: async name => {
+            const a = r2State.get(name)
+            return a ? { exists: true, size: a.size, sha256: a.sha256 } : { exists: false }
+          },
+          deleteAssets: async names => {
+            for (const n of names) r2State.delete(n)
+            return { deleted: names, errors: [] }
+          }
+        }
+      }
+    })
+
+    expect(res.exitCode).toBe(0)
+    expect(res.summary.postCheckFailed).toBe(false)
+    // N-1 (v0.1.8) stays on GH, deleted on R2
+    expect(ghState.has('omni-0.1.8-win.zip')).toBe(true)
+    expect(r2State.has('omni-0.1.8-win.zip')).toBe(false)
+    // Latest (v0.1.9) stays on both
+    expect(r2State.has('omni-0.1.9-win.zip')).toBe(true)
+  })
+
+  it('AC-06 (I-3): quarantined resource is pinned against orphan GC while healthy resource prunes with exitCode=3', async () => {
+    const index = make4VerIndex()
+    const ghAssets = Object.values(index.resources)
+      .flatMap(r => Object.values(r.versions))
+      .flatMap(p => Object.values(p))
+      .map(a => ({
+        name: a.name,
+        // Inject 6-byte size drift on firefly-omni v0.1.9
+        size: a.name === 'omni-0.1.9-win.zip' ? a.size + 6 : a.size,
+        sha256: a.sha256
+      }))
+    const deletedR2 = []
+    const res = await executePruneSaga({
+      ghKeep: 2,
+      r2Keep: 1,
+      apply: true,
+      enforceEnabled: true,
+      pruneOrphans: true,
+      minResourceBaseline: 1,
+      isReleaseBranch: false,
+      deps: {
+        readIndexFn: () => index,
+        readChannelFn: () => null,
+        fetchBlobShaFn: () => 'sha-1',
+        pushIndexCasFn: async () => ({ pushed: true }),
+        ghClient: {
+          listAssets: () => ghAssets,
+          deleteAssets: (_r, _t, names) => ({ deleted: names, skipped404: [] })
+        },
+        r2Client: {
+          isConfigured: () => true,
+          listObjects: async () => [
+            ...ghAssets.map(a => ({
+              relativeName: a.name,
+              size: a.size,
+              lastModified: '2026-01-01T00:00:00Z'
+            })),
+            { relativeName: 'old-orphan.zip', size: 10, lastModified: '2026-01-01T00:00:00Z' }
+          ],
+          headObjectMeta: async name => {
+            const a = ghAssets.find(x => x.name === name)
+            return a ? { exists: true, size: a.size, sha256: a.sha256 } : { exists: false }
+          },
+          deleteAssets: async names => {
+            deletedR2.push(...names)
+            return { deleted: names, errors: [] }
+          }
+        }
+      }
+    })
+
+    expect(res.exitCode).toBe(3)
+    expect(res.summary.quarantinedResources.map(q => q.resourceId)).toEqual(['firefly-omni'])
+    // Quarantined resource assets MUST NOT be deleted even as orphans
+    expect(deletedR2.some(n => n.startsWith('omni-'))).toBe(false)
+    // Healthy clip N-1 (clip-v2.zip) and orphan ARE deleted
+    expect(deletedR2).toContain('clip-v2.zip')
+    expect(deletedR2).toContain('old-orphan.zip')
+  })
+
+  it('AC-07 (I-4): enforces minResourceBaseline, mass-delete circuit breaker, and scheduled zero-age guard', async () => {
+    const index = make4VerIndex() // only 2 resources (< 8 default baseline)
+    const deleteR2 = vi.fn()
+    const resBaseline = await executePruneSaga({
+      ghKeep: 2,
+      r2Keep: 1,
+      apply: true,
+      enforceEnabled: true,
+      isReleaseBranch: false,
+      deps: {
+        readIndexFn: () => index,
+        readChannelFn: () => null,
+        ghClient: { listAssets: () => [], deleteAssets: vi.fn() },
+        r2Client: { isConfigured: () => true, listObjects: async () => [], deleteAssets: deleteR2 }
+      }
+    })
+    expect(resBaseline.exitCode).toBe(1)
+    expect(resBaseline.summary.circuitBreakerTripped).toBe('MIN_RESOURCE_BASELINE')
+    expect(deleteR2).not.toHaveBeenCalled()
+
+    // Scheduled run with orphanMinAgeHours=0 rejected
+    await expect(
+      executePruneSaga({
+        ghKeep: 2,
+        r2Keep: 1,
+        orphanMinAgeHours: 0,
+        isScheduledRun: true,
+        deps: { readIndexFn: () => index, readChannelFn: () => null }
+      })
+    ).rejects.toThrow(InvalidPruneArgError)
+
+    // Mass-delete circuit breaker trips when > maxDeleteCount without explicit authorization
+    const allAssets = Object.values(index.resources)
+      .flatMap(r => Object.values(r.versions))
+      .flatMap(p => Object.values(p))
+      .map(a => ({ name: a.name, size: a.size, sha256: a.sha256 }))
+    const manyOrphans = Array.from({ length: 60 }, (_, i) => ({
+      relativeName: `llama-b${13000 + i}-bin-win-x64.zip`,
+      size: 100,
+      lastModified: '2026-01-01T00:00:00Z'
+    }))
+    const resMassBlocked = await executePruneSaga({
+      ghKeep: 2,
+      r2Keep: 1,
+      apply: true,
+      enforceEnabled: true,
+      pruneOrphans: true,
+      minResourceBaseline: 1,
+      maxDeleteCount: 50,
+      isReleaseBranch: false,
+      deps: {
+        readIndexFn: () => index,
+        readChannelFn: () => null,
+        fetchBlobShaFn: () => 'sha-1',
+        pushIndexCasFn: async () => ({ pushed: true }),
+        ghClient: { listAssets: () => allAssets, deleteAssets: vi.fn() },
+        r2Client: {
+          isConfigured: () => true,
+          listObjects: async () => [
+            ...allAssets.map(a => ({
+              relativeName: a.name,
+              size: a.size,
+              lastModified: '2026-01-01T00:00:00Z'
+            })),
+            ...manyOrphans
+          ],
+          headObjectMeta: async name => {
+            const a = allAssets.find(x => x.name === name)
+            return a ? { exists: true, size: a.size, sha256: a.sha256 } : { exists: false }
+          },
+          deleteAssets: deleteR2
+        }
+      }
+    })
+    expect(resMassBlocked.exitCode).toBe(1)
+    expect(resMassBlocked.summary.circuitBreakerTripped).toBe('MASS_DELETE_LIMIT')
+    expect(deleteR2).not.toHaveBeenCalled()
   })
 })

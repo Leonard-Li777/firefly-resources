@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: firefly-resources-r2-mutation
+  cancel-in-progress: false
+
 jobs:
   sync-aliases:
     runs-on: ubuntu-latest

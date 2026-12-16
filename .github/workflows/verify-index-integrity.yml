@@ -171,7 +171,7 @@ jobs:
             ? JSON.parse(fs.readFileSync(releaseChanPath, 'utf8'))
             : null
 
-          const { targets, failures: collectFailures, warnings } = collectIntegrityTargets(index, releaseChan, {
+          const { ghTargets, r2Targets, failures: collectFailures, warnings } = collectIntegrityTargets(index, releaseChan, {
             isReleaseBranch: true
           })
           for (const w of warnings) console.warn(w)
@@ -296,20 +296,31 @@ jobs:
           }
 
           async function run() {
-            const { failures: originFailures, healed, r2Sha256MetaMissing } = await verifyTargetsAgainstOrigins(
-              targets.values(),
+            // I-1: 仅对 r2Targets (index.latest) 执行 R2 检活与自愈；对仅在 ghTargets 中的历史/previous 资产仅检 GitHub Release
+            const r2Res = await verifyTargetsAgainstOrigins(
+              r2Targets.values(),
               {
                 ghMap,
                 r2HeadMetaFn,
                 cdnSha256Fn,
                 healFn: autoHeal ? healFn : undefined,
                 backfillMetaFn: autoHeal ? backfillMetaFn : undefined,
-                budgetMs: 25 * 60 * 1000
+                budgetMs: 20 * 60 * 1000
               }
             )
-            const allFailures = [...collectFailures, ...originFailures]
+            const ghOnlyItems = [...ghTargets.values()].filter(t => !r2Targets.has(t.name))
+            const ghOnlyRes = await verifyTargetsAgainstOrigins(
+              ghOnlyItems,
+              {
+                ghMap,
+                budgetMs: 5 * 60 * 1000
+              }
+            )
+            const allFailures = [...collectFailures, ...r2Res.failures, ...ghOnlyRes.failures]
+            const healed = r2Res.healed
+            const r2Sha256MetaMissing = r2Res.r2Sha256MetaMissing
             console.log(
-              `[verify-and-auto-heal-r2] Checked ${targets.size} assets | healed=${healed.length} | r2MetaMissing=${r2Sha256MetaMissing}`
+              `[verify-and-auto-heal-r2] Checked r2Targets=${r2Targets.size}, ghOnlyTargets=${ghOnlyItems.length} | healed=${healed.length} | r2MetaMissing=${r2Sha256MetaMissing}`
             )
             if (healed.length > 0) {
               for (const h of healed) console.log(`  🩹 Healed: ${h.name} (${h.reason})`)

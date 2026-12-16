@@ -18,7 +18,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: publish-llama-compat-r2-${{ inputs.llama_tag }}
+  group: r2-llama-cpp-writer
   cancel-in-progress: false
 
 jobs:
@@ -68,7 +68,7 @@ jobs:
             --tag "${{ inputs.llama_tag }}" \
             --out dist/all
 
-      - name: Publish to Cloudflare R2 & Rotate Versions
+      - name: Publish to Cloudflare R2 & Write Manifest (Skip Prune Until Verified)
         working-directory: ai-engine
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -79,35 +79,9 @@ jobs:
           node scripts/publish-engine-r2.cjs \
             --tag "${{ inputs.llama_tag }}" \
             --dir dist/all \
-            --report dist/all/_mirror-report.json
-
-      - name: Sync llama.cpp archives to R2 firefly-resources/
-        env:
-          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-        run: |
-          node - <<'EOF'
-          const fs = require('fs')
-          const path = require('path')
-          const r2 = require('./firefly-resources/lib/r2')
-          async function run() {
-            const dir = path.resolve('./ai-engine/dist/all')
-            for (const file of fs.readdirSync(dir)) {
-              const lower = file.toLowerCase()
-              if (!lower.endsWith('.zip') && !lower.endsWith('.tar.gz')) continue
-              const res = await r2.uploadAsset({
-                localPath: path.join(dir, file),
-                name: file,
-                targetPrefix: 'firefly-resources',
-                force: true
-              })
-              console.log(`[llama-r2-sync] ${file}: uploaded=${res.uploaded}`)
-            }
-          }
-          run().catch(e => { console.error(e); process.exit(1) })
-          EOF
+            --report dist/all/_mirror-report.json \
+            --keep-count 1 \
+            --skip-prune
 
       - name: Verify live llama.cpp R2 manifest
         working-directory: ai-engine
@@ -117,6 +91,19 @@ jobs:
             --dir dist/all \
             --report dist/all/_mirror-report.json
 
+      - name: Prune old llama-cpp/ tags after manifest verification (r2Keep=1)
+        working-directory: ai-engine
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+        run: |
+          node scripts/publish-engine-r2.cjs \
+            --tag "${{ inputs.llama_tag }}" \
+            --keep-count 1 \
+            --prune-only
+
       - name: Dispatch A/B retention prune (release)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -125,5 +112,6 @@ jobs:
             -R Leonard-Li777/firefly-resources \
             --ref release \
             -f dry_run=false \
-            -f keep=2 \
+            -f gh_keep=2 \
+            -f r2_keep=1 \
             -f prune_orphans=true

@@ -1,15 +1,26 @@
 'use strict'
 
 /**
- * 统一资源 A/B 自动留存与孤儿回收 CLI（遵循 resource-publish-retention-and-ab-rotation-spec v2.3）
+ * 统一资源双层非对称自动留存与孤儿回收 CLI
+ * （遵循 r2-free-tier-10gb-slim-retention-spec v2.0）
  *
  * 用法：
- *   node prune-versions.js [--keep N] [--apply] [--prune-orphans] [--orphan-min-age-hours 24]
- *                          [--max-cas-retries 3] [--resource id] [--json]
+ *   node prune-versions.js [--gh-keep 2] [--r2-keep 1] [--keep N] [--apply]
+ *                          [--prune-orphans] [--orphan-min-age-hours 24]
+ *                          [--max-delete-ratio 0.5] [--max-delete-count 50]
+ *                          [--allow-mass-delete --expected-delete-count N]
+ *                          [--min-resource-baseline 8] [--max-cas-retries 3]
+ *                          [--resource id] [--json]
  */
 
 const path = require('path')
-const { executePruneSaga, InvalidPruneArgError } = require('./lib/prune')
+const {
+  executePruneSaga,
+  InvalidPruneArgError,
+  MIN_RESOURCE_BASELINE_COUNT,
+  DEFAULT_MAX_DELETE_RATIO,
+  DEFAULT_MAX_DELETE_COUNT
+} = require('./lib/prune')
 
 function parseOption(argv, name) {
   const eq = argv.find(a => a.startsWith(`--${name}=`))
@@ -23,14 +34,36 @@ async function main() {
   const argv = process.argv.slice(2)
   const apply = argv.includes('--apply')
   const pruneOrphans = argv.includes('--prune-orphans')
+  const allowMassDelete = argv.includes('--allow-mass-delete')
   const asJson = argv.includes('--json')
+
   const keepRaw = parseOption(argv, 'keep')
-  const keep = keepRaw === null ? 2 : Number(keepRaw)
+  const ghKeepRaw = parseOption(argv, 'gh-keep')
+  const r2KeepRaw = parseOption(argv, 'r2-keep')
+  const keep = keepRaw === null ? undefined : Number(keepRaw)
+  const ghKeep = ghKeepRaw === null ? undefined : Number(ghKeepRaw)
+  const r2Keep = r2KeepRaw === null ? undefined : Number(r2KeepRaw)
+
   const onlyResource = parseOption(argv, 'resource')
   const orphanHoursRaw = parseOption(argv, 'orphan-min-age-hours')
   const orphanMinAgeHours = orphanHoursRaw === null ? 24 : Number(orphanHoursRaw)
   const casRetriesRaw = parseOption(argv, 'max-cas-retries')
   const maxCasRetries = casRetriesRaw === null ? 3 : Number(casRetriesRaw)
+  const maxDeleteRatioRaw = parseOption(argv, 'max-delete-ratio')
+  const maxDeleteRatio =
+    maxDeleteRatioRaw === null ? DEFAULT_MAX_DELETE_RATIO : Number(maxDeleteRatioRaw)
+  const maxDeleteCountRaw = parseOption(argv, 'max-delete-count')
+  const maxDeleteCount =
+    maxDeleteCountRaw === null ? DEFAULT_MAX_DELETE_COUNT : Number(maxDeleteCountRaw)
+  const expectedDeleteCountRaw = parseOption(argv, 'expected-delete-count')
+  const expectedDeleteCount =
+    expectedDeleteCountRaw === null ? null : Number(expectedDeleteCountRaw)
+  const expectedGhDeleteCountRaw = parseOption(argv, 'expected-gh-delete-count')
+  const expectedGhDeleteCount =
+    expectedGhDeleteCountRaw === null ? null : Number(expectedGhDeleteCountRaw)
+  const minBaselineRaw = parseOption(argv, 'min-resource-baseline')
+  const minResourceBaseline =
+    minBaselineRaw === null ? MIN_RESOURCE_BASELINE_COUNT : Number(minBaselineRaw)
 
   // 环境变量总闸：在 CI 中默认由 workflow 传入 AB_RETENTION_ENFORCE；本地运维 CLI 未设置时默认 true
   const enforceEnv = process.env.AB_RETENTION_ENFORCE
@@ -38,6 +71,7 @@ async function main() {
   const isReleaseBranch = process.env.GITHUB_REF_NAME
     ? process.env.GITHUB_REF_NAME === 'release'
     : true
+  const isScheduledRun = process.env.GITHUB_EVENT_NAME === 'schedule'
 
   const { exitCode, summary } = await executePruneSaga({
     repoDir: __dirname,
@@ -46,11 +80,20 @@ async function main() {
     repo: 'Leonard-Li777/firefly-resources',
     tag: 'resources',
     keep,
+    ghKeep,
+    r2Keep,
     onlyResource,
     apply,
     enforceEnabled,
     pruneOrphans,
     orphanMinAgeHours,
+    minResourceBaseline,
+    maxDeleteRatio,
+    maxDeleteCount,
+    allowMassDelete,
+    expectedDeleteCount,
+    expectedGhDeleteCount,
+    isScheduledRun,
     maxCasRetries,
     isReleaseBranch
   })
@@ -59,10 +102,12 @@ async function main() {
     console.log(JSON.stringify(summary, null, 2))
   } else {
     console.log(
-      `[prune] dryRun=${summary.dryRun} keep=${summary.keep} retained=${summary.retainedCount} ` +
-        `prunedVersions=${summary.prunedVersions.length} deletedGh=${summary.deletedGhAssets} ` +
-        `deletedR2=${summary.deletedR2Objects} deletedOrphans=${summary.deletedOrphans} ` +
-        `skippedRecentOrphans=${summary.skippedRecentOrphans} errors=${summary.errors.length}`
+      `[prune] dryRun=${summary.dryRun} ghKeep=${summary.ghKeep} r2Keep=${summary.r2Keep} ` +
+        `ghRetained=${summary.ghRetainedCount} r2Retained=${summary.r2RetainedCount} ` +
+        `prunedVersions=${summary.prunedVersions.length} quarantined=${summary.quarantinedResources.length} ` +
+        `deletedGh=${summary.deletedGhAssets} deletedR2=${summary.deletedR2Objects} ` +
+        `deletedOrphans=${summary.deletedOrphans} skippedRecentOrphans=${summary.skippedRecentOrphans} ` +
+        `errors=${summary.errors.length}`
     )
     if (summary.errors.length > 0) {
       for (const e of summary.errors) console.error('  -', e)

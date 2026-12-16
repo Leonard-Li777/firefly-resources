@@ -8,22 +8,37 @@ on:
         required: false
         type: boolean
         default: true
-      keep:
-        description: 'Number of versions to keep per resource (allowed range: 2..5)'
+      gh_keep:
+        description: 'Number of versions to keep per resource in GitHub Release (allowed range: 1..5)'
         required: false
         type: string
         default: '2'
+      r2_keep:
+        description: 'Number of versions to keep per resource in Cloudflare R2 (allowed range: 1..5, <= gh_keep)'
+        required: false
+        type: string
+        default: '1'
       prune_orphans:
         description: 'Also sweep unreferenced orphan assets older than 24h'
         required: false
         type: boolean
         default: true
+      allow_mass_delete:
+        description: 'Explicitly authorize mass delete beyond default circuit breaker (requires expected_delete_count)'
+        required: false
+        type: boolean
+        default: false
+      expected_delete_count:
+        description: 'Expected R2 object delete count when allow_mass_delete=true'
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
 
 concurrency:
-  group: firefly-resources-ab-prune
+  group: firefly-resources-r2-mutation
   cancel-in-progress: false
 
 jobs:
@@ -58,14 +73,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           AB_RETENTION_ENFORCE: ${{ vars.AB_RETENTION_ENFORCE }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
-          INPUT_KEEP: ${{ inputs.keep }}
+          INPUT_GH_KEEP: ${{ inputs.gh_keep }}
+          INPUT_R2_KEEP: ${{ inputs.r2_keep }}
           INPUT_PRUNE_ORPHANS: ${{ inputs.prune_orphans }}
+          INPUT_ALLOW_MASS_DELETE: ${{ inputs.allow_mass_delete }}
+          INPUT_EXPECTED_DELETE_COUNT: ${{ inputs.expected_delete_count }}
           EFFECTIVE_APPLY: ${{ inputs.dry_run == false && vars.AB_RETENTION_ENFORCE == 'true' }}
         run: |
           set +e
-          ARGS=("prune-versions.js" "--keep" "${INPUT_KEEP:-2}" "--max-cas-retries" "3" "--json")
+          ARGS=("prune-versions.js" "--gh-keep" "${INPUT_GH_KEEP:-2}" "--r2-keep" "${INPUT_R2_KEEP:-1}" "--max-cas-retries" "3" "--json")
           if [ "${INPUT_PRUNE_ORPHANS}" = "true" ]; then
             ARGS+=("--prune-orphans")
+          fi
+          if [ "${INPUT_ALLOW_MASS_DELETE}" = "true" ] && [ -n "${INPUT_EXPECTED_DELETE_COUNT}" ]; then
+            ARGS+=("--allow-mass-delete" "--expected-delete-count" "${INPUT_EXPECTED_DELETE_COUNT}")
           fi
           if [ "${EFFECTIVE_APPLY}" = "true" ]; then
             ARGS+=("--apply")
@@ -78,13 +99,13 @@ jobs:
           cat /tmp/prune-summary.json
 
           {
-            echo "## A/B Resource Retention Summary"
+            echo "## Dual-Layer Resource Retention Summary"
             echo ""
             echo "- **Branch**: \`${GITHUB_REF_NAME}\`"
             echo "- **Input \`dry_run\`**: \`${INPUT_DRY_RUN}\`"
             echo "- **Repo Var \`AB_RETENTION_ENFORCE\`**: \`${AB_RETENTION_ENFORCE:-unset}\`"
             echo "- **Effective Mode**: \`$([ "${EFFECTIVE_APPLY}" = "true" ] && echo "APPLY" || echo "DRY-RUN")\`"
-            echo "- **Keep**: \`${INPUT_KEEP:-2}\` | **Prune Orphans**: \`${INPUT_PRUNE_ORPHANS}\`"
+            echo "- **ghKeep**: \`${INPUT_GH_KEEP:-2}\` | **r2Keep**: \`${INPUT_R2_KEEP:-1}\` | **Prune Orphans**: \`${INPUT_PRUNE_ORPHANS}\`"
             echo "- **Exit Code**: \`${EXIT_CODE}\`"
             echo ""
             echo '```json'
@@ -92,4 +113,8 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+          if [ "${EXIT_CODE}" -eq 3 ]; then
+            echo "::warning::PARTIAL_PRUNE_WITH_QUARANTINE: healthy resources pruned, quarantined resources pinned & skipped."
+            exit 0
+          fi
           exit "${EXIT_CODE}"
