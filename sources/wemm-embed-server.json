@@ -1,0 +1,24 @@
+{
+  "resourceId": "wemm-embed-server",
+  "type": "engine",
+  "priority": 88,
+  "description": "WeMM Stage 2 音画联合向量嵌入独立运行时（wemm-native-embed + pinned llama.cpp@88aaf325，支持 Vulkan 通用与 CUDA 多架构双后端；GGUF 模型权重走引擎 HuggingFace/ModelScope 下载模式，不纳入私仓）",
+  "upstream": {
+    "kind": "online",
+    "provider": "wemm-servers-release",
+    "repo": "Leonard-Li777/firefly-ai-engine",
+    "pinnedUpstream": {
+      "repo": "Tencent/WeMM-Embedding",
+      "commit": "a1935e10a486ad57efc626a1469ca3ca68dd3ac1",
+      "llamaCppCommit": "88aaf325a7026ac1127d0897394b0a3d6413dc2a"
+    },
+    "assetMap": {
+      "win32-x64": "wemm-embed-server-{tag}-win32-vulkan-x64.zip"
+    },
+    "flavors": {
+      "win32-x64-vulkan": "wemm-embed-server-{tag}-win32-vulkan-x64.zip",
+      "win32-x64-cuda": "wemm-embed-server-{tag}-win32-cuda-x64.zip"
+    },
+    "notes": "由 apps/firefly-ai-engine/.github/workflows/build-wemm-servers.yml 独立编译（严禁与 wemm-video-server 合并动态库）。主平台键 win32-x64 指向跨 GPU 通用的 Vulkan 包，CUDA 多架构加速包同步归档于 GitHub Release (tag=resources) 与 R2 wemm-servers/{version}/ 供 NVIDIA 独显优先选用。"
+  }
+}
