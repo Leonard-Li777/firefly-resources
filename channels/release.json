@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "channel": "release",
   "repo": "Leonard-Li777/firefly-resources",
-  "updatedAt": "2026-12-16T06:47:16.856Z",
+  "updatedAt": "2026-12-16T11:39:54.057Z",
   "current": {
     "commitSha": "3d38c22000000000000000000000000000000000",
     "promotedAt": "2026-12-16T06:47:16.856Z",
@@ -171,8 +171,8 @@
         "assets": {
           "default": {
             "name": "firefly-offline-bundle-4.1.4.zip",
-            "sha256": "76556feb6c68ef32c1b01692aa3a81c1061966f27e2fc27f7c96d519b8a41e50",
-            "size": 1268723488
+            "sha256": "44e7e80551cdeef0ac3d4f478e2c372a94bd83d3e3a60bdcb2de42bbf1b69157",
+            "size": 1268723486
           }
         }
       },
