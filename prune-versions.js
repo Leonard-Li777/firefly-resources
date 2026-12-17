@@ -5,7 +5,8 @@
  * （遵循 r2-free-tier-10gb-slim-retention-spec v2.0）
  *
  * 用法：
- *   node prune-versions.js [--gh-keep 2] [--r2-keep 1] [--keep N] [--apply]
+ *   node prune-versions.js [--gh-keep 2] [--r2-keep 1] [--keep N] [--apply | --dry-run]
+ *                          [--gh-delete-concurrency 5]
  *                          [--prune-orphans] [--orphan-min-age-hours 24]
  *                          [--max-delete-ratio 0.5] [--max-delete-count 50]
  *                          [--allow-mass-delete --expected-delete-count N]
@@ -21,6 +22,7 @@ const {
   DEFAULT_MAX_DELETE_RATIO,
   DEFAULT_MAX_DELETE_COUNT
 } = require('./lib/prune')
+const { DEFAULT_GH_DELETE_CONCURRENCY, MAX_GH_DELETE_CONCURRENCY } = require('./lib/gh')
 
 function parseOption(argv, name) {
   const eq = argv.find(a => a.startsWith(`--${name}=`))
@@ -32,10 +34,24 @@ function parseOption(argv, name) {
 
 async function main() {
   const argv = process.argv.slice(2)
-  const apply = argv.includes('--apply')
+  const dryRunFlag = argv.includes('--dry-run')
+  const apply = argv.includes('--apply') && !dryRunFlag
   const pruneOrphans = argv.includes('--prune-orphans')
   const allowMassDelete = argv.includes('--allow-mass-delete')
   const asJson = argv.includes('--json')
+
+  const ghDeleteConcurrencyRaw = parseOption(argv, 'gh-delete-concurrency')
+  const ghDeleteConcurrency =
+    ghDeleteConcurrencyRaw === null ? DEFAULT_GH_DELETE_CONCURRENCY : Number(ghDeleteConcurrencyRaw)
+  if (
+    !Number.isInteger(ghDeleteConcurrency) ||
+    ghDeleteConcurrency < 1 ||
+    ghDeleteConcurrency > MAX_GH_DELETE_CONCURRENCY
+  ) {
+    throw new InvalidPruneArgError(
+      `ERR_INVALID_GH_DELETE_CONCURRENCY: --gh-delete-concurrency 须为 1~${MAX_GH_DELETE_CONCURRENCY} 的整数，实际=${ghDeleteConcurrencyRaw}`
+    )
+  }
 
   const keepRaw = parseOption(argv, 'keep')
   const ghKeepRaw = parseOption(argv, 'gh-keep')
@@ -96,6 +112,7 @@ async function main() {
     expectedGhDeleteCount,
     isScheduledRun,
     maxCasRetries,
+    ghDeleteConcurrency,
     isReleaseBranch
   })
 

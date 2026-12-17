@@ -451,4 +451,67 @@ describe('Ticket 02: AC-01~AC-04 A/B retention saga, CAS & orphan cooldown', () 
     expect(plan.ghOrphanNames).toContain('unpinned-orphan.zip')
     expect(plan.r2OrphanNames).toContain('unpinned-orphan.zip')
   })
+
+  it('#280: preserves dry-run (0 delete calls) and forwards ghDeleteConcurrency to ghClient.deleteAssets', async () => {
+    const index = make4VerIndex()
+    const allAssets = Object.values(index.resources)
+      .flatMap(r => Object.values(r.versions))
+      .flatMap(p => Object.values(p))
+      .map(a => ({
+        name: a.name,
+        size: a.size,
+        sha256: a.sha256,
+        updatedAt: '2026-10-01T00:00:00Z'
+      }))
+
+    const deleteGh = vi.fn(async (_repo, _tag, names, opts) => ({
+      deleted: names,
+      skipped404: [],
+      failed: [],
+      totalRequested: names.length,
+      concurrency: opts?.concurrency
+    }))
+    const deleteR2 = vi.fn(async names => ({ deleted: names, errors: [] }))
+
+    // dry-run: apply=false 不得触发任何物理删除
+    const dryRes = await executePruneSaga({
+      keep: 2,
+      apply: false,
+      enforceEnabled: true,
+      minResourceBaseline: 1,
+      isReleaseBranch: false,
+      ghDeleteConcurrency: 6,
+      deps: {
+        readIndexFn: () => index,
+        readChannelFn: () => null,
+        ghClient: { listAssets: () => allAssets, deleteAssets: deleteGh },
+        r2Client: { isConfigured: () => false, deleteAssets: deleteR2 }
+      }
+    })
+    expect(dryRes.exitCode).toBe(0)
+    expect(dryRes.summary.dryRun).toBe(true)
+    expect(deleteGh).not.toHaveBeenCalled()
+    expect(deleteR2).not.toHaveBeenCalled()
+
+    // apply=true: 透传 ghDeleteConcurrency 至 ghClient.deleteAssets
+    const applyRes = await executePruneSaga({
+      keep: 2,
+      apply: true,
+      enforceEnabled: true,
+      minResourceBaseline: 1,
+      isReleaseBranch: false,
+      ghDeleteConcurrency: 6,
+      deps: {
+        readIndexFn: () => index,
+        readChannelFn: () => null,
+        fetchBlobShaFn: () => 'sha-1',
+        pushIndexCasFn: async () => ({ pushed: true }),
+        ghClient: { listAssets: () => allAssets, deleteAssets: deleteGh },
+        r2Client: { isConfigured: () => false, deleteAssets: deleteR2 }
+      }
+    })
+    expect(applyRes.exitCode).toBe(0)
+    expect(deleteGh).toHaveBeenCalledTimes(1)
+    expect(deleteGh.mock.calls[0][3]).toEqual({ concurrency: 6 })
+  })
 })
