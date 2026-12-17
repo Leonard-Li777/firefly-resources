@@ -313,6 +313,69 @@ describe('#280: GH REST API concurrent delete with rate-limit, retry/backoff & f
     })
     expect(res.deleted).toEqual(['p2-target.zip'])
   })
+
+  it('retries GitHub secondary rate-limit 403 when Retry-After or x-ratelimit-remaining=0 is present', async () => {
+    const attemptsByAsset = { 401: 0, 402: 0 }
+    const sleeps = []
+    const fetchFn = vi.fn(async (url, opts) => {
+      if (opts.method === 'GET') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: 99,
+            assets: [
+              { id: 401, name: 'sec-403-retry-after.zip' },
+              { id: 402, name: 'sec-403-remaining-0.zip' }
+            ]
+          })
+        }
+      }
+      const id = Number(url.split('/').pop())
+      attemptsByAsset[id]++
+      if (id === 401 && attemptsByAsset[id] === 1) {
+        return {
+          ok: false,
+          status: 403,
+          headers: new Map([['retry-after', '1']]),
+          text: async () => 'You have exceeded a secondary rate limit'
+        }
+      }
+      if (id === 402 && attemptsByAsset[id] === 1) {
+        return {
+          ok: false,
+          status: 403,
+          headers: { 'X-RateLimit-Remaining': '0' },
+          text: async () => 'API rate limit exceeded'
+        }
+      }
+      return { ok: true, status: 204, text: async () => '' }
+    })
+
+    const res = await gh.deleteAssets(
+      'o/r',
+      'resources',
+      ['sec-403-retry-after.zip', 'sec-403-remaining-0.zip'],
+      {
+        fetchFn,
+        token: 't',
+        concurrency: 2,
+        maxRetries: 2,
+        retryBaseMs: 150,
+        sleepFn: async ms => {
+          sleeps.push(ms)
+        }
+      }
+    )
+    expect(res.deleted.slice().sort()).toEqual([
+      'sec-403-remaining-0.zip',
+      'sec-403-retry-after.zip'
+    ])
+    expect(attemptsByAsset[401]).toBe(2)
+    expect(attemptsByAsset[402]).toBe(2)
+    expect(sleeps).toContain(1000)
+    expect(sleeps).toContain(150)
+  })
 })
 
 describe('Ticket 01: Protected whitelist & dual-slot triple integrity gate', () => {
