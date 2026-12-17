@@ -1,0 +1,85 @@
+name: Publish WeMM Dual Servers to R2 (Protected)
+
+on:
+  workflow_dispatch:
+    inputs:
+      wemm_version:
+        description: 'WeMM 双 Server 构建版本号（如 v1.0.0）'
+        required: true
+        type: string
+      source_sha:
+        description: 'Pinned firefly-ai-engine commit SHA or ref'
+        required: false
+        type: string
+        default: 'release'
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: r2-wemm-servers-writer
+  cancel-in-progress: false
+
+jobs:
+  publish-wemm-r2:
+    name: Publish WeMM Dual Servers (Vulkan + CUDA) to R2 (Protected)
+    runs-on: ubuntu-latest
+    environment: hot-engines-signing
+    if: github.ref == 'refs/heads/release'
+    steps:
+      - name: Checkout firefly-resources (release)
+        uses: actions/checkout@v4
+        with:
+          ref: release
+          path: firefly-resources
+          persist-credentials: false
+
+      - name: Checkout firefly-ai-engine scripts (pinned ref)
+        uses: actions/checkout@v4
+        with:
+          repository: Leonard-Li777/firefly-ai-engine
+          ref: ${{ inputs.source_sha || 'release' }}
+          path: ai-engine
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Download WeMM Dual Server Builds from firefly-ai-engine Release
+        working-directory: ai-engine
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist/wemm
+          gh release download "wemm-servers-${{ inputs.wemm_version }}" \
+            -R Leonard-Li777/firefly-ai-engine \
+            -D dist/wemm \
+            --clobber
+
+      - name: Publish Vulkan + CUDA Builds to Cloudflare R2 & Write Manifest
+        working-directory: ai-engine
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+        run: |
+          node scripts/publish-wemm-r2.cjs \
+            --version "${{ inputs.wemm_version }}" \
+            --dir dist/wemm \
+            --fr "$GITHUB_WORKSPACE/firefly-resources"
+
+      - name: Dispatch A/B retention prune (release)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run prune-ab-retention.yml \
+            -R Leonard-Li777/firefly-resources \
+            --ref release \
+            -f dry_run=false \
+            -f gh_keep=2 \
+            -f r2_keep=1 \
+            -f prune_orphans=true

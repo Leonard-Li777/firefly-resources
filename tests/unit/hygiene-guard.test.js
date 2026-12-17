@@ -129,7 +129,19 @@ describe('AC-01: public-repo-hygiene-guard（全 7 包白名单 + 防炸弹 + �
       /禁止嵌套压缩包/
     )
 
-    // 4. 私有 ID / -raw 后缀被默认拒绝
+    // 4. 私有 ID / -raw 后缀被默认拒绝；WeMM 双 Server 在公开白名单中放行
+    expect(() =>
+      assertPublicAssetAllowed({
+        resourceId: 'wemm-embed-server',
+        assetName: 'wemm-embed-server-v1.0.0-win32-x64.zip'
+      })
+    ).not.toThrow()
+    expect(() =>
+      assertPublicAssetAllowed({
+        resourceId: 'wemm-video-server',
+        assetName: 'wemm-video-server-v1.0.0-win32-x64.zip'
+      })
+    ).not.toThrow()
     expect(() =>
       assertPublicAssetAllowed({ resourceId: 'ced-mini', assetName: 'ced-mini-1.0.0.zip' })
     ).toThrowError(/不在公开仓白名单注册表中/)

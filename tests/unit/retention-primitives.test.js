@@ -100,18 +100,18 @@ describe('Ticket 01: R2 SigV4 query, pagination, chunked delete & double-prefix 
 })
 
 describe('Ticket 01: GH ReleaseNotFoundError, asset-level 404 idempotency & non-404 throw', () => {
-  it('throws ReleaseNotFoundError when release tag itself is 404', () => {
+  it('throws ReleaseNotFoundError when release tag itself is 404', async () => {
     const execGh = vi.fn(() => {
       const err = new Error('gh api failed: HTTP 404 Not Found')
       err.statusCode = 404
       throw err
     })
-    expect(() => gh.deleteAssets('o/r', 'resources', ['a.zip'], { execGh })).toThrow(
+    await expect(gh.deleteAssets('o/r', 'resources', ['a.zip'], { execGh })).rejects.toThrow(
       gh.ReleaseNotFoundError
     )
   })
 
-  it('treats asset-level 404 as idempotent skip and throws on 5xx', () => {
+  it('treats asset-level 404 as idempotent skip and throws on 5xx', async () => {
     const execGh = vi.fn(args => {
       if (args[0] === 'api') return '12345'
       if (args[3] === 'missing.zip') {
@@ -126,11 +126,255 @@ describe('Ticket 01: GH ReleaseNotFoundError, asset-level 404 idempotency & non-
       }
       return ''
     })
-    const okRes = gh.deleteAssets('o/r', 'resources', ['ok.zip', 'missing.zip'], { execGh })
-    expect(okRes).toEqual({ deleted: ['ok.zip'], skipped404: ['missing.zip'] })
-    expect(() => gh.deleteAssets('o/r', 'resources', ['ok.zip', 'boom.zip'], { execGh })).toThrow(
-      /ERR_GH_DELETE_FAILED/
+    const okRes = await gh.deleteAssets('o/r', 'resources', ['ok.zip', 'missing.zip'], {
+      execGh,
+      sleepFn: async () => {}
+    })
+    expect(okRes.deleted).toEqual(['ok.zip'])
+    expect(okRes.skipped404).toEqual(['missing.zip'])
+    expect(okRes.failed).toEqual([])
+    await expect(
+      gh.deleteAssets('o/r', 'resources', ['ok.zip', 'boom.zip'], {
+        execGh,
+        maxRetries: 0,
+        sleepFn: async () => {}
+      })
+    ).rejects.toThrow(/ERR_GH_DELETE_FAILED/)
+  })
+})
+
+describe('#280: GH REST API concurrent delete with rate-limit, retry/backoff & failure summary', () => {
+  it('enforces bounded concurrency across parallel REST API DELETE calls', async () => {
+    const names = Array.from({ length: 12 }, (_, i) => `asset-${i}.zip`)
+    const assets = names.map((name, i) => ({ id: 1000 + i, name }))
+    let inFlight = 0
+    let maxInFlight = 0
+
+    const fetchFn = vi.fn(async (url, opts) => {
+      if (opts.method === 'GET') {
+        return { ok: true, status: 200, json: async () => ({ id: 99, assets }) }
+      }
+      inFlight++
+      if (inFlight > maxInFlight) maxInFlight = inFlight
+      await new Promise(resolve => setTimeout(resolve, 10))
+      inFlight--
+      return { ok: true, status: 204, text: async () => '' }
+    })
+
+    const res = await gh.deleteAssets('o/r', 'resources', names, {
+      fetchFn,
+      token: 'test-token',
+      concurrency: 4
+    })
+    expect(maxInFlight).toBeLessThanOrEqual(4)
+    expect(maxInFlight).toBeGreaterThan(1)
+    expect(res.deleted.slice().sort()).toEqual(names.slice().sort())
+    expect(res.skipped404).toEqual([])
+    expect(res.failed).toEqual([])
+    expect(res.totalRequested).toBe(12)
+    expect(res.concurrency).toBe(4)
+  })
+
+  it('retries 429 (honoring Retry-After) and 502 with exponential backoff', async () => {
+    const attemptsByAsset = { 201: 0, 202: 0 }
+    const sleeps = []
+    const fetchFn = vi.fn(async (url, opts) => {
+      if (opts.method === 'GET') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: 99,
+            assets: [
+              { id: 201, name: 'rate-limited.zip' },
+              { id: 202, name: 'transient-502.zip' }
+            ]
+          })
+        }
+      }
+      const id = Number(url.split('/').pop())
+      attemptsByAsset[id]++
+      if (id === 201 && attemptsByAsset[id] === 1) {
+        return {
+          ok: false,
+          status: 429,
+          headers: new Map([['retry-after', '2']]),
+          text: async () => 'secondary rate limit'
+        }
+      }
+      if (id === 202 && attemptsByAsset[id] <= 2) {
+        return {
+          ok: false,
+          status: 502,
+          headers: new Map(),
+          text: async () => 'Bad Gateway'
+        }
+      }
+      return { ok: true, status: 204, text: async () => '' }
+    })
+
+    const res = await gh.deleteAssets(
+      'o/r',
+      'resources',
+      ['rate-limited.zip', 'transient-502.zip'],
+      {
+        fetchFn,
+        token: 'test-token',
+        concurrency: 2,
+        maxRetries: 3,
+        retryBaseMs: 100,
+        sleepFn: async ms => {
+          sleeps.push(ms)
+        }
+      }
     )
+    expect(res.deleted.slice().sort()).toEqual(['rate-limited.zip', 'transient-502.zip'])
+    expect(attemptsByAsset[201]).toBe(2)
+    expect(attemptsByAsset[202]).toBe(3)
+    expect(sleeps).toContain(2000)
+    expect(sleeps).toContain(100)
+    expect(sleeps).toContain(200)
+  })
+
+  it('aggregates partial failures with deleted/skipped404/failed summary and throws ERR_GH_DELETE_FAILED', async () => {
+    const fetchFn = vi.fn(async (url, opts) => {
+      if (opts.method === 'GET') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: 99,
+            assets: [
+              { id: 301, name: 'ok.zip' },
+              { id: 302, name: 'race-404.zip' },
+              { id: 303, name: 'forbidden.zip' }
+            ]
+          })
+        }
+      }
+      const id = Number(url.split('/').pop())
+      if (id === 301) return { ok: true, status: 204, text: async () => '' }
+      if (id === 302) return { ok: false, status: 404, text: async () => 'Not Found' }
+      return { ok: false, status: 403, text: async () => 'Forbidden' }
+    })
+
+    let caught = null
+    try {
+      await gh.deleteAssets(
+        'o/r',
+        'resources',
+        ['ok.zip', 'already-gone.zip', 'race-404.zip', 'forbidden.zip'],
+        {
+          fetchFn,
+          token: 'test-token',
+          concurrency: 4,
+          maxRetries: 1,
+          sleepFn: async () => {}
+        }
+      )
+    } catch (err) {
+      caught = err
+    }
+    expect(caught).toBeTruthy()
+    expect(caught.message).toMatch(/ERR_GH_DELETE_FAILED/)
+    expect(caught.deleted).toEqual(['ok.zip'])
+    expect(caught.skipped404.slice().sort()).toEqual(['already-gone.zip', 'race-404.zip'])
+    expect(caught.failed).toEqual([
+      { name: 'forbidden.zip', error: 'HTTP 403 Forbidden', attempts: 1 }
+    ])
+    expect(caught.totalRequested).toBe(4)
+  })
+
+  it('throws ReleaseNotFoundError on REST release 404 and paginates >100 assets', async () => {
+    const fetch404 = vi.fn(async () => ({ ok: false, status: 404, text: async () => 'Not Found' }))
+    await expect(
+      gh.deleteAssets('o/r', 'missing-tag', ['a.zip'], { fetchFn: fetch404, token: 't' })
+    ).rejects.toThrow(gh.ReleaseNotFoundError)
+
+    const page1 = Array.from({ length: 100 }, (_, i) => ({ id: i + 1, name: `p1-${i}.zip` }))
+    const page2 = [{ id: 999, name: 'p2-target.zip' }]
+    const fetchPaged = vi.fn(async (url, opts) => {
+      if (opts.method === 'GET' && url.includes('/releases/tags/')) {
+        return { ok: true, status: 200, json: async () => ({ id: 77, assets: page1 }) }
+      }
+      if (opts.method === 'GET' && url.includes('page=2')) {
+        return { ok: true, status: 200, json: async () => page2 }
+      }
+      if (opts.method === 'DELETE' && url.endsWith('/assets/999')) {
+        return { ok: true, status: 204, text: async () => '' }
+      }
+      return { ok: false, status: 500, text: async () => 'unexpected' }
+    })
+
+    const res = await gh.deleteAssets('o/r', 'resources', ['p2-target.zip'], {
+      fetchFn: fetchPaged,
+      token: 't',
+      concurrency: 4
+    })
+    expect(res.deleted).toEqual(['p2-target.zip'])
+  })
+
+  it('retries GitHub secondary rate-limit 403 when Retry-After or x-ratelimit-remaining=0 is present', async () => {
+    const attemptsByAsset = { 401: 0, 402: 0 }
+    const sleeps = []
+    const fetchFn = vi.fn(async (url, opts) => {
+      if (opts.method === 'GET') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: 99,
+            assets: [
+              { id: 401, name: 'sec-403-retry-after.zip' },
+              { id: 402, name: 'sec-403-remaining-0.zip' }
+            ]
+          })
+        }
+      }
+      const id = Number(url.split('/').pop())
+      attemptsByAsset[id]++
+      if (id === 401 && attemptsByAsset[id] === 1) {
+        return {
+          ok: false,
+          status: 403,
+          headers: new Map([['retry-after', '1']]),
+          text: async () => 'You have exceeded a secondary rate limit'
+        }
+      }
+      if (id === 402 && attemptsByAsset[id] === 1) {
+        return {
+          ok: false,
+          status: 403,
+          headers: { 'X-RateLimit-Remaining': '0' },
+          text: async () => 'API rate limit exceeded'
+        }
+      }
+      return { ok: true, status: 204, text: async () => '' }
+    })
+
+    const res = await gh.deleteAssets(
+      'o/r',
+      'resources',
+      ['sec-403-retry-after.zip', 'sec-403-remaining-0.zip'],
+      {
+        fetchFn,
+        token: 't',
+        concurrency: 2,
+        maxRetries: 2,
+        retryBaseMs: 150,
+        sleepFn: async ms => {
+          sleeps.push(ms)
+        }
+      }
+    )
+    expect(res.deleted.slice().sort()).toEqual([
+      'sec-403-remaining-0.zip',
+      'sec-403-retry-after.zip'
+    ])
+    expect(attemptsByAsset[401]).toBe(2)
+    expect(attemptsByAsset[402]).toBe(2)
+    expect(sleeps).toContain(1000)
+    expect(sleeps).toContain(150)
   })
 })
 
