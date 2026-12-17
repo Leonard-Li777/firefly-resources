@@ -394,4 +394,61 @@ describe('Ticket 02: AC-01~AC-04 A/B retention saga, CAS & orphan cooldown', () 
     expect(resMassBlocked.summary.circuitBreakerTripped).toBe('MASS_DELETE_LIMIT')
     expect(deleteR2).not.toHaveBeenCalled()
   })
+
+  it('AC-08: client-pinned.json 在途客户端锚点同时保护 GH、R2、index.json 与孤儿 GC', () => {
+    const index = make4VerIndex()
+    const clientPinned = {
+      schemaVersion: 1,
+      maxRetainedClientVersions: 2,
+      activeClientVersions: [
+        {
+          clientVersion: '4.1.4',
+          assetNames: ['omni-0.1.6-win.zip', 'legacy-client-only-v62.zip']
+        }
+      ]
+    }
+    const oldTs = '2026-01-01T00:00:00Z'
+    const ghAssets = [
+      { name: 'omni-0.1.6-win.zip', size: 10, updatedAt: oldTs },
+      { name: 'omni-0.1.7-win.zip', size: 10, updatedAt: oldTs },
+      { name: 'omni-0.1.8-win.zip', size: 10, updatedAt: oldTs },
+      { name: 'omni-0.1.9-win.zip', size: 10, updatedAt: oldTs },
+      { name: 'legacy-client-only-v62.zip', size: 100, updatedAt: oldTs },
+      { name: 'unpinned-orphan.zip', size: 100, updatedAt: oldTs }
+    ]
+    const r2Objects = ghAssets.map(a => ({
+      relativeName: a.name,
+      size: a.size,
+      lastModified: oldTs
+    }))
+
+    const plan = planRetentionAndOrphans({
+      index,
+      releaseChan: null,
+      clientPinned,
+      ghKeep: 2,
+      r2Keep: 1,
+      pruneOrphans: true,
+      orphanMinAgeHours: 24,
+      ghAssets,
+      r2Objects,
+      r2ObjectsKnown: true,
+      nowMs: Date.parse('2026-12-16T00:00:00Z')
+    })
+
+    expect(plan.clientPinnedCount).toBe(2)
+    // v0.1.6 因被 client-pinned.json 钉死，与 latest(v0.1.9) 共同保留，不得从 index.json / GH / R2 淘汰
+    expect(plan.dropVersionsByRes.get('firefly-omni')).toEqual(['v0.1.7', 'v0.1.8'])
+    expect(plan.dropVersionsByRes.get('firefly-omni')).not.toContain('v0.1.6')
+    expect(plan.ghRetainedNames.has('omni-0.1.6-win.zip')).toBe(true)
+    expect(plan.r2RetainedNames.has('omni-0.1.6-win.zip')).toBe(true)
+    expect(plan.ghVersionDeleteNames).not.toContain('omni-0.1.6-win.zip')
+    expect(plan.r2VersionDeleteNames).not.toContain('omni-0.1.6-win.zip')
+    // 即使不在 index.json 中，被 client-pinned.json 钉死的旧包也不得被孤儿 GC 删除
+    expect(plan.ghOrphanNames).not.toContain('legacy-client-only-v62.zip')
+    expect(plan.r2OrphanNames).not.toContain('legacy-client-only-v62.zip')
+    // 未被钉死的孤儿仍正常回收
+    expect(plan.ghOrphanNames).toContain('unpinned-orphan.zip')
+    expect(plan.r2OrphanNames).toContain('unpinned-orphan.zip')
+  })
 })
