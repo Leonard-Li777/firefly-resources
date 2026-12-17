@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-17T12:54:35.266Z",
+  "updatedAt": "2026-12-17T15:44:01.467Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -647,6 +647,32 @@
             "name": "llama-cpp-b13415-win32-x64.zip",
             "sha256": "88b4712f3c17cd609aa3da6d4a6e64dbf5e6feeb99fd37c801e082d7b1574bab",
             "size": 27594485
+          }
+        }
+      }
+    },
+    "wemm-embed-server": {
+      "type": "engine",
+      "latest": "v1.0.0",
+      "versions": {
+        "v1.0.0": {
+          "win32-x64": {
+            "name": "wemm-embed-server-v1.0.0-win32-x64.zip",
+            "sha256": "81aec9e75ebd61e7701b106462a6f34678acab79a51383e0ffe1465aa004c42f",
+            "size": 15559367
+          }
+        }
+      }
+    },
+    "wemm-video-server": {
+      "type": "engine",
+      "latest": "v1.0.0",
+      "versions": {
+        "v1.0.0": {
+          "win32-x64": {
+            "name": "wemm-video-server-v1.0.0-win32-x64.zip",
+            "sha256": "585c90f283772b49891c54c7ba4ce981e052ad61b84b599f2537fd53ff2a6287",
+            "size": 15778581
           }
         }
       }
