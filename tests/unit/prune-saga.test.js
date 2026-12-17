@@ -514,4 +514,92 @@ describe('Ticket 02: AC-01~AC-04 A/B retention saga, CAS & orphan cooldown', () 
     expect(deleteGh).toHaveBeenCalledTimes(1)
     expect(deleteGh.mock.calls[0][3]).toEqual({ concurrency: 6 })
   })
+
+  it('AC-09: release 分支 apply 模式下缺失或空的 client-pinned.json 必须 Fail-Closed 熔断零删除，dry-run 放行预览', async () => {
+    const index = make4VerIndex()
+    const chan = {
+      current: { resources: { 'firefly-omni': { version: 'v0.1.9', assets: {} } } },
+      previous: null
+    }
+    const allAssets = Object.values(index.resources)
+      .flatMap(r => Object.values(r.versions))
+      .flatMap(p => Object.values(p))
+      .map(a => ({
+        name: a.name,
+        size: a.size,
+        sha256: a.sha256,
+        updatedAt: '2026-10-01T00:00:00Z'
+      }))
+
+    const deleteGh = vi.fn()
+    const deleteR2 = vi.fn()
+    const pushIndexCasFn = vi.fn()
+
+    // 1) clientPinned = null -> 熔断
+    const missingRes = await executePruneSaga({
+      keep: 2,
+      apply: true,
+      enforceEnabled: true,
+      minResourceBaseline: 1,
+      isReleaseBranch: true,
+      deps: {
+        readIndexFn: () => index,
+        readChannelFn: () => chan,
+        readClientPinnedFn: () => null,
+        fetchBlobShaFn: () => 'sha-1',
+        pushIndexCasFn,
+        ghClient: { listAssets: () => allAssets, deleteAssets: deleteGh },
+        r2Client: { isConfigured: () => false, deleteAssets: deleteR2 }
+      }
+    })
+    expect(missingRes.exitCode).toBe(1)
+    expect(missingRes.summary.circuitBreakerTripped).toBe('CLIENT_PINNED_MISSING')
+    expect(deleteGh).not.toHaveBeenCalled()
+    expect(deleteR2).not.toHaveBeenCalled()
+    expect(pushIndexCasFn).not.toHaveBeenCalled()
+
+    // 2) clientPinned 为空列表 -> 同样熔断
+    const emptyRes = await executePruneSaga({
+      keep: 2,
+      apply: true,
+      enforceEnabled: true,
+      minResourceBaseline: 1,
+      isReleaseBranch: true,
+      deps: {
+        readIndexFn: () => index,
+        readChannelFn: () => chan,
+        readClientPinnedFn: () => ({
+          activeClientVersions: [{ clientVersion: '4.2.0', assetNames: [] }]
+        }),
+        fetchBlobShaFn: () => 'sha-1',
+        pushIndexCasFn,
+        ghClient: { listAssets: () => allAssets, deleteAssets: deleteGh },
+        r2Client: { isConfigured: () => false, deleteAssets: deleteR2 }
+      }
+    })
+    expect(emptyRes.exitCode).toBe(1)
+    expect(emptyRes.summary.circuitBreakerTripped).toBe('CLIENT_PINNED_MISSING')
+    expect(deleteGh).not.toHaveBeenCalled()
+    expect(deleteR2).not.toHaveBeenCalled()
+    expect(pushIndexCasFn).not.toHaveBeenCalled()
+
+    // 3) dry-run 模式放行只读预览
+    const dryRes = await executePruneSaga({
+      keep: 2,
+      apply: false,
+      enforceEnabled: true,
+      minResourceBaseline: 1,
+      isReleaseBranch: true,
+      deps: {
+        readIndexFn: () => index,
+        readChannelFn: () => chan,
+        readClientPinnedFn: () => null,
+        ghClient: { listAssets: () => allAssets, deleteAssets: deleteGh },
+        r2Client: { isConfigured: () => false, deleteAssets: deleteR2 }
+      }
+    })
+    expect(dryRes.exitCode).toBe(0)
+    expect(dryRes.summary.circuitBreakerTripped).toBeNull()
+    expect(deleteGh).not.toHaveBeenCalled()
+  })
 })
