@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "channel": "release",
   "repo": "Leonard-Li777/firefly-resources",
-  "updatedAt": "2026-12-16T11:39:54.057Z",
+  "updatedAt": "2026-12-17T01:31:13.608Z",
   "current": {
     "commitSha": "3d38c22000000000000000000000000000000000",
     "promotedAt": "2026-12-16T06:47:16.856Z",
@@ -39,12 +39,12 @@
         }
       },
       "391b9a03": {
-        "version": "1.1.59",
+        "version": "1.1.62",
         "containerTag": "resources",
         "assets": {
           "default": {
-            "name": "emb-pro-391b9a03-1.1.59.zip",
-            "sha256": "af09a6bd2789041e5b7bc66f7ff177367dc216301d5b24d539e52dcd82703abf",
+            "name": "emb-pro-391b9a03-1.1.62.zip",
+            "sha256": "8d6e28e5c33be60809c8f949b42cb94ee790b8837a3d05ff1c8fa965eddb401c",
             "size": 293127351
           }
         }
@@ -61,11 +61,11 @@
         }
       },
       "a42b0c8f": {
-        "version": "INT8-v65",
+        "version": "INT8-v68",
         "containerTag": "resources",
         "assets": {
           "default": {
-            "name": "chinese-clip-int8-v65.zip",
+            "name": "chinese-clip-int8-v68.zip",
             "sha256": "86e620684254f309bbe36e536b2bfc1da2e764491531f12962dc73bdd4ddc9fd",
             "size": 247846083,
             "files": [
@@ -99,12 +99,12 @@
         }
       },
       "a892a600": {
-        "version": "INT8-v61",
+        "version": "INT8-v64",
         "containerTag": "resources",
         "assets": {
           "default": {
-            "name": "mobile-clip-int8-v61.zip",
-            "sha256": "d37412fca51b9c0f11eb9b0a4508fb6f052f31705ae2d79c96a94546e61e971d",
+            "name": "mobile-clip-int8-v64.zip",
+            "sha256": "c31adb8cbede6a6605db49faf7ccf27f2791993b5a052ffd22d41bd4ed5200f9",
             "size": 94716785,
             "files": {}
           }

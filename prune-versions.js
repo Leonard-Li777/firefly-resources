@@ -77,6 +77,7 @@ async function main() {
     repoDir: __dirname,
     indexPath: path.resolve(__dirname, 'index.json'),
     channelPath: path.resolve(__dirname, 'channels', 'release.json'),
+    clientPinnedPath: path.resolve(__dirname, 'channels', 'client-pinned.json'),
     repo: 'Leonard-Li777/firefly-resources',
     tag: 'resources',
     keep,
@@ -104,6 +105,7 @@ async function main() {
     console.log(
       `[prune] dryRun=${summary.dryRun} ghKeep=${summary.ghKeep} r2Keep=${summary.r2Keep} ` +
         `ghRetained=${summary.ghRetainedCount} r2Retained=${summary.r2RetainedCount} ` +
+        `clientPinned=${summary.clientPinnedCount} ` +
         `prunedVersions=${summary.prunedVersions.length} quarantined=${summary.quarantinedResources.length} ` +
         `deletedGh=${summary.deletedGhAssets} deletedR2=${summary.deletedR2Objects} ` +
         `deletedOrphans=${summary.deletedOrphans} skippedRecentOrphans=${summary.skippedRecentOrphans} ` +
