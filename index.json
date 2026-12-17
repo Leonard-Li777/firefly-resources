@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-17T05:24:41.478Z",
+  "updatedAt": "2026-12-17T10:51:41.239Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -72,27 +72,6 @@
             "name": "emb-pro-391b9a03-1.1.0.zip",
             "sha256": "5e5b9b67710396e955fc8a8c57fd6dc959a940d9f84482f29a211c9667b38b5a",
             "size": 293127358
-          }
-        },
-        "1.1.59": {
-          "default": {
-            "name": "emb-pro-391b9a03-1.1.59.zip",
-            "sha256": "af09a6bd2789041e5b7bc66f7ff177367dc216301d5b24d539e52dcd82703abf",
-            "size": 293127351
-          }
-        },
-        "1.1.60": {
-          "default": {
-            "name": "emb-pro-391b9a03-1.1.60.zip",
-            "sha256": "ec38c8db80b1713ca084f21c3c933b9d6caa98205032e8f10af3af5acf9ad608",
-            "size": 293127351
-          }
-        },
-        "1.1.61": {
-          "default": {
-            "name": "emb-pro-391b9a03-1.1.61.zip",
-            "sha256": "33282426ea8c218728426188a7570e5a9510de1420c20d44b304b8ff9770d5c2",
-            "size": 293127351
           }
         },
         "1.1.62": {
@@ -166,108 +145,6 @@
             ]
           }
         },
-        "INT8-v65": {
-          "default": {
-            "name": "chinese-clip-int8-v65.zip",
-            "sha256": "86e620684254f309bbe36e536b2bfc1da2e764491531f12962dc73bdd4ddc9fd",
-            "size": 247846083,
-            "files": [
-              {
-                "name": "chinese-clip-vit-b-16-int8.onnx",
-                "size": 89448944,
-                "sha256": "bf37c26e5b9174f5a2084a7a67ebf1827cfea440fd55f642ab1de23b1eb10121"
-              },
-              {
-                "name": "cn_clip_text.onnx",
-                "size": 153221930,
-                "sha256": "dcde5ef0a62c052b3418587e118978cb61f57ca77d77e49638dd5af21e0a20db"
-              },
-              {
-                "name": "cn_clip_vocab.txt",
-                "size": 109540,
-                "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
-              },
-              {
-                "name": "vocab_v.f16",
-                "size": 4436992,
-                "sha256": "1a35c96537c1c5fd9f33af32bf61e99109acc82eb276d1b175fc85f30b936030"
-              },
-              {
-                "name": "vocab_v.meta.json",
-                "size": 628089,
-                "sha256": "6db6ac5a3ec2a634f6cc441873f9aef4b5a60ea2c2c18b0b66550779bb76693f"
-              }
-            ]
-          }
-        },
-        "INT8-v66": {
-          "default": {
-            "name": "chinese-clip-int8-v66.zip",
-            "sha256": "86e620684254f309bbe36e536b2bfc1da2e764491531f12962dc73bdd4ddc9fd",
-            "size": 247846083,
-            "files": [
-              {
-                "name": "chinese-clip-vit-b-16-int8.onnx",
-                "size": 89448944,
-                "sha256": "bf37c26e5b9174f5a2084a7a67ebf1827cfea440fd55f642ab1de23b1eb10121"
-              },
-              {
-                "name": "cn_clip_text.onnx",
-                "size": 153221930,
-                "sha256": "dcde5ef0a62c052b3418587e118978cb61f57ca77d77e49638dd5af21e0a20db"
-              },
-              {
-                "name": "cn_clip_vocab.txt",
-                "size": 109540,
-                "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
-              },
-              {
-                "name": "vocab_v.f16",
-                "size": 4436992,
-                "sha256": "1a35c96537c1c5fd9f33af32bf61e99109acc82eb276d1b175fc85f30b936030"
-              },
-              {
-                "name": "vocab_v.meta.json",
-                "size": 628089,
-                "sha256": "6db6ac5a3ec2a634f6cc441873f9aef4b5a60ea2c2c18b0b66550779bb76693f"
-              }
-            ]
-          }
-        },
-        "INT8-v67": {
-          "default": {
-            "name": "chinese-clip-int8-v67.zip",
-            "sha256": "86e620684254f309bbe36e536b2bfc1da2e764491531f12962dc73bdd4ddc9fd",
-            "size": 247846083,
-            "files": [
-              {
-                "name": "chinese-clip-vit-b-16-int8.onnx",
-                "size": 89448944,
-                "sha256": "bf37c26e5b9174f5a2084a7a67ebf1827cfea440fd55f642ab1de23b1eb10121"
-              },
-              {
-                "name": "cn_clip_text.onnx",
-                "size": 153221930,
-                "sha256": "dcde5ef0a62c052b3418587e118978cb61f57ca77d77e49638dd5af21e0a20db"
-              },
-              {
-                "name": "cn_clip_vocab.txt",
-                "size": 109540,
-                "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
-              },
-              {
-                "name": "vocab_v.f16",
-                "size": 4436992,
-                "sha256": "1a35c96537c1c5fd9f33af32bf61e99109acc82eb276d1b175fc85f30b936030"
-              },
-              {
-                "name": "vocab_v.meta.json",
-                "size": 628089,
-                "sha256": "6db6ac5a3ec2a634f6cc441873f9aef4b5a60ea2c2c18b0b66550779bb76693f"
-              }
-            ]
-          }
-        },
         "INT8-v68": {
           "default": {
             "name": "chinese-clip-int8-v68.zip",
@@ -313,30 +190,6 @@
             "name": "mobile-clip-int8-v2.zip",
             "sha256": "ef8a86550c621622dae7c54795dd5da5be02b07e5686e71d993cc8b88aceda1d",
             "size": 117171570
-          }
-        },
-        "INT8-v61": {
-          "default": {
-            "name": "mobile-clip-int8-v61.zip",
-            "sha256": "d37412fca51b9c0f11eb9b0a4508fb6f052f31705ae2d79c96a94546e61e971d",
-            "size": 94716785,
-            "files": {}
-          }
-        },
-        "INT8-v62": {
-          "default": {
-            "name": "mobile-clip-int8-v62.zip",
-            "sha256": "df602efe854dc31e5dfb26372c68b9f559c19e9cce84816b1c2bbcdbbd152ae0",
-            "size": 94716785,
-            "files": {}
-          }
-        },
-        "INT8-v63": {
-          "default": {
-            "name": "mobile-clip-int8-v63.zip",
-            "sha256": "04567d26ae708b9bc84a6acea4f09111166991f2abed9ea0c2853244e290f58b",
-            "size": 94716785,
-            "files": {}
           }
         },
         "INT8-v64": {
