@@ -12,6 +12,11 @@ on:
         required: false
         type: string
         default: 'release'
+      force_publish:
+        description: '是否强制覆盖已存在同名对象并刷新对应 ZIP 缓存'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -52,9 +57,15 @@ jobs:
         working-directory: ai-engine
         env:
           GH_TOKEN: ${{ github.token }}
+          WEMM_VERSION: ${{ inputs.wemm_version }}
         run: |
+          set -euo pipefail
+          if [[ ! "$WEMM_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::非法版本号 '$WEMM_VERSION'，必须符合 SemVer 格式（例如 v1.1.0 或 v1.1.0-rc.1）"
+            exit 1
+          fi
           mkdir -p dist/wemm
-          gh release download "wemm-servers-${{ inputs.wemm_version }}" \
+          gh release download "wemm-servers-${WEMM_VERSION}" \
             -R Leonard-Li777/firefly-ai-engine \
             -D dist/wemm \
             --clobber
@@ -62,15 +73,28 @@ jobs:
       - name: Publish Vulkan + CUDA Builds to Cloudflare R2 & Write Manifest
         working-directory: ai-engine
         env:
+          WEMM_VERSION: ${{ inputs.wemm_version }}
+          FORCE_PUBLISH: ${{ inputs.force_publish }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          CF_ZONE_ID: ${{ secrets.CF_ZONE_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          EDGEONE_ZONE_ID: ${{ secrets.EDGEONE_ZONE_ID }}
+          TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+          TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
         run: |
-          node scripts/publish-wemm-r2.cjs \
-            --version "${{ inputs.wemm_version }}" \
-            --dir dist/wemm \
-            --fr "$GITHUB_WORKSPACE/firefly-resources"
+          set -euo pipefail
+          if [[ ! "$WEMM_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::非法版本号 '$WEMM_VERSION'，必须符合 SemVer 格式（例如 v1.1.0 或 v1.1.0-rc.1）"
+            exit 1
+          fi
+          ARGS=(--version "$WEMM_VERSION" --dir dist/wemm --fr "$GITHUB_WORKSPACE/firefly-resources")
+          if [ "$FORCE_PUBLISH" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          node scripts/publish-wemm-r2.cjs "${ARGS[@]}"
 
       - name: Dispatch A/B retention prune (release)
         env:
