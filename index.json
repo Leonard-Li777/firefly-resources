@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-18T20:16:19.122Z",
+  "updatedAt": "2026-12-18T20:58:47.852Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -65,7 +65,7 @@
     },
     "391b9a03": {
       "type": "data",
-      "latest": "1.1.71",
+      "latest": "1.1.72",
       "versions": {
         "1.1.0": {
           "default": {
@@ -164,6 +164,13 @@
             "sha256": "6c10c854709a7206ae954e33c733f410073e5a30e35bd27655cd8d5c4a0710f0",
             "size": 293127351
           }
+        },
+        "1.1.72": {
+          "default": {
+            "name": "emb-pro-391b9a03-1.1.72.zip",
+            "sha256": "8032911a70b4e0e3bcfa69d0e959715da2be7d3e8d627915c5dc40f7b9dc2bb7",
+            "size": 293127351
+          }
         }
       },
       "keyEpoch": 1,
@@ -193,7 +200,7 @@
     },
     "a42b0c8f": {
       "type": "data",
-      "latest": "INT8-v77",
+      "latest": "INT8-v78",
       "versions": {
         "INT8-v6": {
           "default": {
@@ -670,12 +677,46 @@
               }
             ]
           }
+        },
+        "INT8-v78": {
+          "default": {
+            "name": "chinese-clip-int8-v78.zip",
+            "sha256": "051e56fbfce11f7edccd2f82cc08d2ed794a9bc205f5bbdc189301ddedb40e0d",
+            "size": 247842040,
+            "files": [
+              {
+                "name": "chinese-clip-vit-b-16-int8.onnx",
+                "size": 89448944,
+                "sha256": "bf37c26e5b9174f5a2084a7a67ebf1827cfea440fd55f642ab1de23b1eb10121"
+              },
+              {
+                "name": "cn_clip_text.onnx",
+                "size": 153221930,
+                "sha256": "dcde5ef0a62c052b3418587e118978cb61f57ca77d77e49638dd5af21e0a20db"
+              },
+              {
+                "name": "cn_clip_vocab.txt",
+                "size": 109540,
+                "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+              },
+              {
+                "name": "vocab_v.f16",
+                "size": 4436992,
+                "sha256": "1a35c96537c1c5fd9f33af32bf61e99109acc82eb276d1b175fc85f30b936030"
+              },
+              {
+                "name": "vocab_v.meta.json",
+                "size": 624046,
+                "sha256": "c8d62fe0766f63c5a0d6666de4deeb4a1596b8a39708a3896742377457bebe1f"
+              }
+            ]
+          }
         }
       }
     },
     "a892a600": {
       "type": "data",
-      "latest": "INT8-v73",
+      "latest": "INT8-v74",
       "versions": {
         "INT8-v2": {
           "default": {
@@ -785,6 +826,14 @@
             "name": "mobile-clip-int8-v73.zip",
             "sha256": "4e87c4bc8ab314cdd88d8ae2a125be1d4d0d922b42bc612e900947f255fc4e8c",
             "size": 94716786,
+            "files": {}
+          }
+        },
+        "INT8-v74": {
+          "default": {
+            "name": "mobile-clip-int8-v74.zip",
+            "sha256": "8726322a861f5aa027274b29c780a5baa61baf8991ef22fff280c3e33b127962",
+            "size": 94717312,
             "files": {}
           }
         }
@@ -898,8 +947,8 @@
         "4.1.4": {
           "default": {
             "name": "firefly-offline-bundle-4.1.4.zip",
-            "sha256": "c1473763aa03bfee1ddffdf31b4771599bd1b97e7c10a0e66765897099987d9c",
-            "size": 1268723485
+            "sha256": "b0fdad2bb81bcc63753818963d1481a3ff0d053655e641596f8287b4d170f951",
+            "size": 1268719969
           }
         }
       }
