@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-18T21:28:43.665Z",
+  "updatedAt": "2026-12-18T21:35:29.161Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -1104,8 +1104,8 @@
         "v1.0.0": {
           "win32-x64": {
             "name": "wemm-embed-server-v1.0.0-win32-x64.zip",
-            "sha256": "81aec9e75ebd61e7701b106462a6f34678acab79a51383e0ffe1465aa004c42f",
-            "size": 15559367
+            "sha256": "16873ec42feaa2f8dbede435a266e1aa357ec33b9224e074c992813ce7bee221",
+            "size": 15790347
           }
         }
       }
@@ -1117,8 +1117,8 @@
         "v1.0.0": {
           "win32-x64": {
             "name": "wemm-video-server-v1.0.0-win32-x64.zip",
-            "sha256": "585c90f283772b49891c54c7ba4ce981e052ad61b84b599f2537fd53ff2a6287",
-            "size": 15778581
+            "sha256": "d4fc49808f61dea9597e2c4cd49b5d1c29dac40c79213e5b3d94c18b5e27761c",
+            "size": 15802001
           }
         }
       }
