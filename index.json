@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-19T21:50:11.925Z",
+  "updatedAt": "2026-12-19T21:56:38.577Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -1839,7 +1839,7 @@
     },
     "wemm-embed-server": {
       "type": "engine",
-      "latest": "v1.0.2",
+      "latest": "v1.0.3",
       "versions": {
         "v1.0.1": {
           "win32-x64": {
@@ -1859,7 +1859,7 @@
     },
     "wemm-video-server": {
       "type": "engine",
-      "latest": "v1.0.2",
+      "latest": "v1.0.3",
       "versions": {
         "v1.0.1": {
           "win32-x64": {
