@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-19T03:46:18.056Z",
+  "updatedAt": "2026-12-19T04:03:52.385Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -1344,7 +1344,7 @@
     },
     "wemm-embed-server": {
       "type": "engine",
-      "latest": "v1.0.0",
+      "latest": "v1.0.1",
       "versions": {
         "v1.0.0": {
           "win32-x64": {
@@ -1352,18 +1352,32 @@
             "sha256": "81aec9e75ebd61e7701b106462a6f34678acab79a51383e0ffe1465aa004c42f",
             "size": 15559367
           }
+        },
+        "v1.0.1": {
+          "win32-x64": {
+            "name": "wemm-embed-server-v1.0.1-win32-x64.zip",
+            "sha256": "c07f92cf1040291d8a770d97f206e6ef3f63d1a531bec0c371628369c6baeb85",
+            "size": 15792740
+          }
         }
       }
     },
     "wemm-video-server": {
       "type": "engine",
-      "latest": "v1.0.0",
+      "latest": "v1.0.1",
       "versions": {
         "v1.0.0": {
           "win32-x64": {
             "name": "wemm-video-server-v1.0.0-win32-x64.zip",
             "sha256": "585c90f283772b49891c54c7ba4ce981e052ad61b84b599f2537fd53ff2a6287",
             "size": 15778581
+          }
+        },
+        "v1.0.1": {
+          "win32-x64": {
+            "name": "wemm-video-server-v1.0.1-win32-x64.zip",
+            "sha256": "0dfb4efb92a4d403c1fb0512617c668241391328bbd143c3eaffafae5920078e",
+            "size": 15804082
           }
         }
       }
