@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-19T08:25:58.950Z",
+  "updatedAt": "2026-12-19T08:49:30.055Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -92,7 +92,7 @@
     },
     "391b9a03": {
       "type": "data",
-      "latest": "1.1.81",
+      "latest": "1.1.82",
       "versions": {
         "1.1.0": {
           "default": {
@@ -261,6 +261,13 @@
             "sha256": "d925807b528fb87b37f12eae67cbba1ff79e8f16b9e95743c0a22c0ed4850630",
             "size": 293127352
           }
+        },
+        "1.1.82": {
+          "default": {
+            "name": "emb-pro-391b9a03-1.1.82.zip",
+            "sha256": "ab1ea59e3ab1cbc92f59f750cfe20539c666182f2c30e9f8f817efca03eb91ac",
+            "size": 293127350
+          }
         }
       },
       "keyEpoch": 1,
@@ -290,7 +297,7 @@
     },
     "a42b0c8f": {
       "type": "data",
-      "latest": "INT8-v87",
+      "latest": "INT8-v88",
       "versions": {
         "INT8-v6": {
           "default": {
@@ -1107,12 +1114,46 @@
               }
             ]
           }
+        },
+        "INT8-v88": {
+          "default": {
+            "name": "chinese-clip-int8-v88.zip",
+            "sha256": "6551ec837203bf300425c844f9c9220431ed573d350f462ecac24e24e82a9480",
+            "size": 247846084,
+            "files": [
+              {
+                "name": "chinese-clip-vit-b-16-int8.onnx",
+                "size": 89448944,
+                "sha256": "bf37c26e5b9174f5a2084a7a67ebf1827cfea440fd55f642ab1de23b1eb10121"
+              },
+              {
+                "name": "cn_clip_text.onnx",
+                "size": 153221930,
+                "sha256": "dcde5ef0a62c052b3418587e118978cb61f57ca77d77e49638dd5af21e0a20db"
+              },
+              {
+                "name": "cn_clip_vocab.txt",
+                "size": 109540,
+                "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+              },
+              {
+                "name": "vocab_v.f16",
+                "size": 4436992,
+                "sha256": "1a35c96537c1c5fd9f33af32bf61e99109acc82eb276d1b175fc85f30b936030"
+              },
+              {
+                "name": "vocab_v.meta.json",
+                "size": 628090,
+                "sha256": "929a4267ee48795c50afba1207f3bf50a2b91e0a01c742496de1f324c7d1732c"
+              }
+            ]
+          }
         }
       }
     },
     "a892a600": {
       "type": "data",
-      "latest": "INT8-v83",
+      "latest": "INT8-v84",
       "versions": {
         "INT8-v2": {
           "default": {
@@ -1304,6 +1345,14 @@
             "size": 94717312,
             "files": {}
           }
+        },
+        "INT8-v84": {
+          "default": {
+            "name": "mobile-clip-int8-v84.zip",
+            "sha256": "4ba70e2bebe5e2f249be4d07e7bdae0ff4da380e544d140d31f9553b966f2d00",
+            "size": 94716786,
+            "files": {}
+          }
         }
       },
       "keyEpoch": 1
@@ -1415,8 +1464,8 @@
         "4.2.0": {
           "default": {
             "name": "firefly-offline-bundle-4.2.0.zip",
-            "sha256": "803a2b08e0e70ad633c9baec713716fe40d35518b11d93387461a304e1e08c97",
-            "size": 1268719974
+            "sha256": "7dccdb642ab1c96998cde066ccb4bd5397865aed2bee020239622649ffb503e1",
+            "size": 1268723486
           }
         }
       }
@@ -1540,40 +1589,40 @@
     },
     "wemm-embed-server": {
       "type": "engine",
-      "latest": "v1.0.2",
+      "latest": "v1.0.1",
       "versions": {
+        "v1.0.0": {
+          "win32-x64": {
+            "name": "wemm-embed-server-v1.0.0-win32-x64.zip",
+            "sha256": "81aec9e75ebd61e7701b106462a6f34678acab79a51383e0ffe1465aa004c42f",
+            "size": 15559367
+          }
+        },
         "v1.0.1": {
           "win32-x64": {
             "name": "wemm-embed-server-v1.0.1-win32-x64.zip",
             "sha256": "c07f92cf1040291d8a770d97f206e6ef3f63d1a531bec0c371628369c6baeb85",
             "size": 15792740
           }
-        },
-        "v1.0.2": {
-          "win32-x64": {
-            "name": "wemm-embed-server-v1.0.2-win32-x64.zip",
-            "sha256": "b70dfbe2a097b19bc125681dcd3b6fd668c0ff1d3b346d9cd3dc57ae1ce68ab3",
-            "size": 15793579
-          }
         }
       }
     },
     "wemm-video-server": {
       "type": "engine",
-      "latest": "v1.0.2",
+      "latest": "v1.0.1",
       "versions": {
+        "v1.0.0": {
+          "win32-x64": {
+            "name": "wemm-video-server-v1.0.0-win32-x64.zip",
+            "sha256": "585c90f283772b49891c54c7ba4ce981e052ad61b84b599f2537fd53ff2a6287",
+            "size": 15778581
+          }
+        },
         "v1.0.1": {
           "win32-x64": {
             "name": "wemm-video-server-v1.0.1-win32-x64.zip",
             "sha256": "0dfb4efb92a4d403c1fb0512617c668241391328bbd143c3eaffafae5920078e",
             "size": 15804082
-          }
-        },
-        "v1.0.2": {
-          "win32-x64": {
-            "name": "wemm-video-server-v1.0.2-win32-x64.zip",
-            "sha256": "a280f3e413f1988ba2d1791f2237ceb0a9acf85199a351600adf43c6b6e31ea7",
-            "size": 15804952
           }
         }
       }
