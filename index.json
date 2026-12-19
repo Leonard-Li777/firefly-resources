@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-19T21:15:59.972Z",
+  "updatedAt": "2026-12-19T21:50:11.925Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -92,7 +92,7 @@
     },
     "391b9a03": {
       "type": "data",
-      "latest": "1.1.85",
+      "latest": "1.1.86",
       "versions": {
         "1.1.0": {
           "default": {
@@ -289,6 +289,13 @@
             "sha256": "a1d71e04633af05b5706190313c3cd6f531e509fec5dea68d0e2d4defd3a4552",
             "size": 293127351
           }
+        },
+        "1.1.86": {
+          "default": {
+            "name": "emb-pro-391b9a03-1.1.86.zip",
+            "sha256": "bc07cee092ae6ccf2a93c41c8c4406ccc46dcc3e8a18b66698e99f5fbf1af6c6",
+            "size": 293127350
+          }
         }
       },
       "keyEpoch": 1,
@@ -318,7 +325,7 @@
     },
     "a42b0c8f": {
       "type": "data",
-      "latest": "INT8-v91",
+      "latest": "INT8-v92",
       "versions": {
         "INT8-v6": {
           "default": {
@@ -1271,12 +1278,46 @@
               }
             ]
           }
+        },
+        "INT8-v92": {
+          "default": {
+            "name": "chinese-clip-int8-v92.zip",
+            "sha256": "964ad04da42e12dc4841aa367493919f7a028c19f2e4b9e503bd4affacf937ba",
+            "size": 247846084,
+            "files": [
+              {
+                "name": "chinese-clip-vit-b-16-int8.onnx",
+                "size": 89448944,
+                "sha256": "bf37c26e5b9174f5a2084a7a67ebf1827cfea440fd55f642ab1de23b1eb10121"
+              },
+              {
+                "name": "cn_clip_text.onnx",
+                "size": 153221930,
+                "sha256": "dcde5ef0a62c052b3418587e118978cb61f57ca77d77e49638dd5af21e0a20db"
+              },
+              {
+                "name": "cn_clip_vocab.txt",
+                "size": 109540,
+                "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+              },
+              {
+                "name": "vocab_v.f16",
+                "size": 4436992,
+                "sha256": "1a35c96537c1c5fd9f33af32bf61e99109acc82eb276d1b175fc85f30b936030"
+              },
+              {
+                "name": "vocab_v.meta.json",
+                "size": 628090,
+                "sha256": "10acf31fd4c3cded8db45ea6ad35ea459b4ff956376798e2099037153df649ac"
+              }
+            ]
+          }
         }
       }
     },
     "a892a600": {
       "type": "data",
-      "latest": "INT8-v87",
+      "latest": "INT8-v88",
       "versions": {
         "INT8-v2": {
           "default": {
@@ -1500,6 +1541,14 @@
             "size": 94717313,
             "files": {}
           }
+        },
+        "INT8-v88": {
+          "default": {
+            "name": "mobile-clip-int8-v88.zip",
+            "sha256": "ecc58a74a0a2a22c970cb044c933421c3df6803cb8d60de2536eda6859c0badb",
+            "size": 94716785,
+            "files": {}
+          }
         }
       },
       "keyEpoch": 1
@@ -1611,8 +1660,8 @@
         "4.2.0": {
           "default": {
             "name": "firefly-offline-bundle-4.2.0.zip",
-            "sha256": "8a7eacad742a9e1b192971c073ed8f2cc4583826899de49f394cde2cd26b339a",
-            "size": 1268719968
+            "sha256": "e7212b34792b59ea211517512392b75da24687c12db1ad4969887d441d99d4a0",
+            "size": 1268723488
           }
         }
       }
@@ -1706,8 +1755,20 @@
     },
     "llama-cpp": {
       "type": "engine",
-      "latest": "b13525",
+      "latest": "b13519",
       "versions": {
+        "b13505": {
+          "darwin-arm64": {
+            "name": "llama-cpp-b13505-darwin-arm64.tar.gz",
+            "sha256": "fba9a6a887a2a65745724b142cf4eb80f3a4c1328593150b242d7d9e6592f9b6",
+            "size": 17854550
+          },
+          "win32-x64": {
+            "name": "llama-cpp-b13505-win32-x64.zip",
+            "sha256": "266620a727333f72a1c3bc9426bcaf364fbdcfe7bf1446e99459b0c33d13565b",
+            "size": 27716356
+          }
+        },
         "b13519": {
           "darwin-arm64": {
             "name": "llama-cpp-b13519-darwin-arm64.tar.gz",
@@ -1718,18 +1779,6 @@
             "name": "llama-cpp-b13519-win32-x64.zip",
             "sha256": "e7c764a59c2f6d8200c88c5953a058deacef426212e5b850dd4e4fcefdf10506",
             "size": 27719243
-          }
-        },
-        "b13525": {
-          "darwin-arm64": {
-            "name": "llama-cpp-b13525-darwin-arm64.tar.gz",
-            "sha256": "350bab8000f30b204214ea9121a5b5c8b380ee8f31f18df555b4807cb5f93f8b",
-            "size": 17859146
-          },
-          "win32-x64": {
-            "name": "llama-cpp-b13525-win32-x64.zip",
-            "sha256": "efbf88ad0acd55fb7c34109fd4a0cf3b29c7b68aa9da56e6943f53456c8185a2",
-            "size": 27726400
           }
         }
       }
