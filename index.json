@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-20T17:19:36.028Z",
+  "updatedAt": "2026-12-20T21:33:12.236Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -1956,20 +1956,8 @@
     },
     "llama-cpp": {
       "type": "engine",
-      "latest": "b13548",
+      "latest": "b13556",
       "versions": {
-        "b13526": {
-          "darwin-arm64": {
-            "name": "llama-cpp-b13526-darwin-arm64.tar.gz",
-            "sha256": "4e5908c1dcbea76e7465485be630e2799a56dab5015f1fbed447546a7f7c40d5",
-            "size": 17859127
-          },
-          "win32-x64": {
-            "name": "llama-cpp-b13526-win32-x64.zip",
-            "sha256": "143ba3c139075cff930f65b2a8a042e4fdfbb1494df7d594e785d2d8a5477be2",
-            "size": 27726376
-          }
-        },
         "b13548": {
           "darwin-arm64": {
             "name": "llama-cpp-b13548-darwin-arm64.tar.gz",
@@ -1980,6 +1968,18 @@
             "name": "llama-cpp-b13548-win32-x64.zip",
             "sha256": "1513a0fd44d607b42828b6499f56ff6b3c7a94bd91770e8305c90d408f44cbc6",
             "size": 27731024
+          }
+        },
+        "b13556": {
+          "darwin-arm64": {
+            "name": "llama-cpp-b13556-darwin-arm64.tar.gz",
+            "sha256": "b65fa690c4312481bd42f0a156d17779689cdb631a0f2e5cfb836e4552de28d9",
+            "size": 17874137
+          },
+          "win32-x64": {
+            "name": "llama-cpp-b13556-win32-x64.zip",
+            "sha256": "2d8fc6ec75c814157782e792abf8998f89d27796af40085aac87aea4e1aae9d3",
+            "size": 27733092
           }
         }
       }
