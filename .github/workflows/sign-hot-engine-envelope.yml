@@ -18,6 +18,16 @@ on:
         description: 'Pinned public resources commit SHA on release branch'
         required: true
         type: string
+      publish_envelope:
+        description: 'Publish signed hot-engines/<engine_id>.json envelope to live clients (false = sync R2 archives only)'
+        required: false
+        type: boolean
+        default: true
+      min_desktop_version:
+        description: 'Minimum compatible desktop shell version for hot-engine envelope'
+        required: false
+        type: string
+        default: '0.0.0'
 
 permissions:
   contents: read
@@ -57,9 +67,11 @@ jobs:
           ENGINE_ID: ${{ inputs.engine_id }}
           ENGINE_VERSION: ${{ inputs.version }}
           ASSET_SHA: ${{ inputs.asset_sha }}
+          PUBLISH_ENVELOPE: ${{ inputs.publish_envelope }}
+          MIN_DESKTOP_VERSION: ${{ inputs.min_desktop_version }}
           GITHUB_REF_NAME: ${{ github.ref_name }}
         run: |
-          if [ -z "$OFFLINE_BUNDLE_PRIVATE_KEY" ]; then
+          if [ "${PUBLISH_ENVELOPE:-true}" != "false" ] && [ -z "$OFFLINE_BUNDLE_PRIVATE_KEY" ]; then
             echo "ERR_HOT_SIGN_KEY_MISSING: missing signing key" >&2
             exit 1
           fi
@@ -80,7 +92,9 @@ jobs:
                 throw new Error(`ERR_ASSET_SHA_MISMATCH: expected ${assetSha}, got HEAD ${headSha}`)
               }
             }
-            if (!process.env.ROOT_DISPATCH_TOKEN) {
+            const publishEnvelope = String(process.env.PUBLISH_ENVELOPE || 'true').trim().toLowerCase() !== 'false'
+            const minDesktopVersion = (process.env.MIN_DESKTOP_VERSION || '0.0.0').trim() || '0.0.0'
+            if (publishEnvelope && !process.env.ROOT_DISPATCH_TOKEN) {
               throw new Error('ERR_ROOT_DISPATCH_TOKEN_MISSING: hot-engines-signing environment must configure ROOT_DISPATCH_TOKEN')
             }
             const index = JSON.parse(fs.readFileSync(path.resolve('./index.json'), 'utf8'))
@@ -98,41 +112,44 @@ jobs:
             }
 
             let prevEnvelope = null
-            try {
-              const prev = await r2.getObject(`firefly-resources/hot-engines/${engineId}.json`)
-              if (prev.statusCode === 200 && prev.body) {
-                prevEnvelope = JSON.parse(prev.body)
-              } else if (prev.statusCode === 404) {
-                console.log(`[hot-sign] No previous envelope in R2 (HTTP 404); bootstrapping seq=1 for ${engineId}`)
-                prevEnvelope = null
-              } else {
-                throw new Error(`ERR_PREV_ENVELOPE_READ_FAILED: HTTP ${prev.statusCode} reading firefly-resources/hot-engines/${engineId}.json; aborting to prevent seq reset`)
-              }
-            } catch (err) {
-              if (err && err.statusCode === 404) {
-                console.log(`[hot-sign] No previous envelope in R2 (404 NoSuchKey); bootstrapping seq=1 for ${engineId}`)
-                prevEnvelope = null
-              } else {
-                throw new Error(`ERR_PREV_ENVELOPE_READ_FAILED: ${err?.message || err}; aborting to prevent seq reset`)
+            if (publishEnvelope) {
+              try {
+                const prev = await r2.getObject(`firefly-resources/hot-engines/${engineId}.json`)
+                if (prev.statusCode === 200 && prev.body) {
+                  prevEnvelope = JSON.parse(prev.body)
+                } else if (prev.statusCode === 404) {
+                  console.log(`[hot-sign] No previous envelope in R2 (HTTP 404); bootstrapping seq=1 for ${engineId}`)
+                  prevEnvelope = null
+                } else {
+                  throw new Error(`ERR_PREV_ENVELOPE_READ_FAILED: HTTP ${prev.statusCode} reading firefly-resources/hot-engines/${engineId}.json; aborting to prevent seq reset`)
+                }
+              } catch (err) {
+                if (err && err.statusCode === 404) {
+                  console.log(`[hot-sign] No previous envelope in R2 (404 NoSuchKey); bootstrapping seq=1 for ${engineId}`)
+                  prevEnvelope = null
+                } else {
+                  throw new Error(`ERR_PREV_ENVELOPE_READ_FAILED: ${err?.message || err}; aborting to prevent seq reset`)
+                }
               }
             }
 
             const payload = {
               engineId,
               version,
-              minDesktopVersion: '0.0.0',
+              minDesktopVersion,
               revokedVersions: prevEnvelope?.payload?.revokedVersions || [],
               platforms
             }
 
-            await publishHotEngineSingleWriter({
+            const res = await publishHotEngineSingleWriter({
               branch: process.env.GITHUB_REF_NAME || 'release',
               engineId,
               payload,
               archiveUploads,
               prevEnvelope,
-              privateKeyPem: process.env.OFFLINE_BUNDLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
+              privateKeyPem: (process.env.OFFLINE_BUNDLE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
               r2Client: r2,
+              publishEnvelope,
               dispatchFn: async ({ eventType, clientPayload }) => {
                 const res = await fetch('https://api.github.com/repos/Leonard-Li777/firefly-ai-folder/dispatches', {
                   method: 'POST',
@@ -146,7 +163,11 @@ jobs:
                 if (!res.ok) throw new Error(`repository_dispatch failed: ${res.status}`)
               }
             })
-            console.log(`[hot-sign] Published hot-engines/${engineId}.json for ${version}`)
+            if (res.skippedEnvelope) {
+              console.log(`[hot-sign] Synced R2 archives only for ${engineId}@${version} (publish_envelope=false; live hot-engines/${engineId}.json untouched)`)
+            } else {
+              console.log(`[hot-sign] Published hot-engines/${engineId}.json for ${version} (minDesktopVersion=${minDesktopVersion})`)
+            }
           }
           run().catch(e => { console.error(e); process.exit(1) })
           EOF
