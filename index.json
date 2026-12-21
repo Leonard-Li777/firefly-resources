@@ -2087,7 +2087,7 @@
     },
     "firefly-ai-engine": {
       "type": "engine",
-      "latest": "v1.0.11",
+      "latest": "v1.0.12",
       "versions": {
         "v1.0.0": {
           "darwin-arm64": {
@@ -2143,33 +2143,6 @@
             "size": 7563849
           }
         },
-        "v1.0.10": {
-          "darwin-arm64": {
-            "name": "firefly-ai-engine-v1.0.10-darwin-arm64.tar.gz",
-            "sha256": "12befa03b4637c9f2aaa811cdb2889cea331fc19b1282b85b67f495da4c49b83",
-            "size": 7821980
-          },
-          "darwin-x64": {
-            "name": "firefly-ai-engine-v1.0.10-darwin-x64.tar.gz",
-            "sha256": "d2977818234c7d1dae7d00ecae44d579b68dcff083cad70d14f6835ad645876d",
-            "size": 8417466
-          },
-          "win32-x64": {
-            "name": "firefly-ai-engine-v1.0.10-win32-x64.zip",
-            "sha256": "d8596bf1d6073454d8e9366573d20076a85a5a61f0ff8854184529cd9f053631",
-            "size": 10024435
-          },
-          "linux-x64": {
-            "name": "firefly-ai-engine-v1.0.10-linux-x64.tar.gz",
-            "sha256": "4cca2a8d4ac7f035d0e37a872dc89e8c306fb5ce3a7f2f92717896290d3ab79a",
-            "size": 22124608
-          },
-          "linux-arm64": {
-            "name": "firefly-ai-engine-v1.0.10-linux-arm64.tar.gz",
-            "sha256": "32a4aba02e1e96816301e9f23a11ef9020e75f75f319b58881b98238dede010d",
-            "size": 21400516
-          }
-        },
         "v1.0.11": {
           "darwin-arm64": {
             "name": "firefly-ai-engine-v1.0.11-darwin-arm64.tar.gz",
@@ -2195,6 +2168,33 @@
             "name": "firefly-ai-engine-v1.0.11-linux-arm64.tar.gz",
             "sha256": "7374676992a158dfba0d48284a111e36a82784788e7a2964956fad6a07043cf0",
             "size": 21418995
+          }
+        },
+        "v1.0.12": {
+          "darwin-arm64": {
+            "name": "firefly-ai-engine-v1.0.12-darwin-arm64.tar.gz",
+            "sha256": "2de05cbf3b7feb30cd428acc638eb36ed1ca1040d501b810b8babe1da0c250c6",
+            "size": 7990623
+          },
+          "darwin-x64": {
+            "name": "firefly-ai-engine-v1.0.12-darwin-x64.tar.gz",
+            "sha256": "ea0892cec2a4e7aa9ab7f7ecd5dcde55dcfa033c6142bf8e41bcf65dc8b75475",
+            "size": 8608107
+          },
+          "win32-x64": {
+            "name": "firefly-ai-engine-v1.0.12-win32-x64.zip",
+            "sha256": "4675393d49508c769cb81936488a959268bcbc6d82ebd52a92a49d5aac70faa1",
+            "size": 10214633
+          },
+          "linux-x64": {
+            "name": "firefly-ai-engine-v1.0.12-linux-x64.tar.gz",
+            "sha256": "1544565cce4df94f3db812c04e698377e098ffd1b12e009a3bbf49940dbd49d0",
+            "size": 22320289
+          },
+          "linux-arm64": {
+            "name": "firefly-ai-engine-v1.0.12-linux-arm64.tar.gz",
+            "sha256": "bc00e70e9eb11920e85a00c74df875fde006c72cc1c9cb063b449a710de21486",
+            "size": 21578418
           }
         }
       }
@@ -2231,40 +2231,40 @@
     },
     "wemm-embed-server": {
       "type": "engine",
-      "latest": "v1.0.3",
+      "latest": "v1.0.4",
       "versions": {
-        "v1.0.1": {
-          "win32-x64": {
-            "name": "wemm-embed-server-v1.0.1-win32-x64.zip",
-            "sha256": "c07f92cf1040291d8a770d97f206e6ef3f63d1a531bec0c371628369c6baeb85",
-            "size": 15792740
-          }
-        },
         "v1.0.2": {
           "win32-x64": {
             "name": "wemm-embed-server-v1.0.2-win32-x64.zip",
             "sha256": "b70dfbe2a097b19bc125681dcd3b6fd668c0ff1d3b346d9cd3dc57ae1ce68ab3",
             "size": 15793579
           }
+        },
+        "v1.0.4": {
+          "win32-x64": {
+            "name": "wemm-embed-server-v1.0.4-win32-x64.zip",
+            "sha256": "c4dec96c567073f2df136242297a05686bed0a34cebab27ae665f344dc2f547a",
+            "size": 15794477
+          }
         }
       }
     },
     "wemm-video-server": {
       "type": "engine",
-      "latest": "v1.0.3",
+      "latest": "v1.0.4",
       "versions": {
-        "v1.0.1": {
-          "win32-x64": {
-            "name": "wemm-video-server-v1.0.1-win32-x64.zip",
-            "sha256": "0dfb4efb92a4d403c1fb0512617c668241391328bbd143c3eaffafae5920078e",
-            "size": 15804082
-          }
-        },
         "v1.0.2": {
           "win32-x64": {
             "name": "wemm-video-server-v1.0.2-win32-x64.zip",
             "sha256": "a280f3e413f1988ba2d1791f2237ceb0a9acf85199a351600adf43c6b6e31ea7",
             "size": 15804952
+          }
+        },
+        "v1.0.4": {
+          "win32-x64": {
+            "name": "wemm-video-server-v1.0.4-win32-x64.zip",
+            "sha256": "a3954c90ec8e2107411a3546c47681a01ae9013d060c2d533682a0a9650d0bef",
+            "size": 15807447
           }
         }
       }
