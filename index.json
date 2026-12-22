@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-22T02:09:33.578Z",
+  "updatedAt": "2026-12-22T02:17:26.281Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -2283,7 +2283,7 @@
     },
     "firefly-ai-engine": {
       "type": "engine",
-      "latest": "v1.0.12",
+      "latest": "v1.0.13",
       "versions": {
         "v1.0.0": {
           "darwin-arm64": {
@@ -2339,33 +2339,6 @@
             "size": 7563849
           }
         },
-        "v1.0.11": {
-          "darwin-arm64": {
-            "name": "firefly-ai-engine-v1.0.11-darwin-arm64.tar.gz",
-            "sha256": "a4bc89093cbe64726bc81ebf883fd928a5c94a18bc3034e13e3a7993bc0b3d7e",
-            "size": 7841133
-          },
-          "darwin-x64": {
-            "name": "firefly-ai-engine-v1.0.11-darwin-x64.tar.gz",
-            "sha256": "242cf9963c44dd642bb794769bafa46d9fc26594c547ac683de51c73b9cabfea",
-            "size": 8431797
-          },
-          "win32-x64": {
-            "name": "firefly-ai-engine-v1.0.11-win32-x64.zip",
-            "sha256": "4766b9038a21dda80b8a917c6bbfeacac49a58e2c1d3155ef324e62b3ec30924",
-            "size": 10043012
-          },
-          "linux-x64": {
-            "name": "firefly-ai-engine-v1.0.11-linux-x64.tar.gz",
-            "sha256": "bd0f5b97300533d6dc15950d3d3f197bdef537289ed57e18083a7c80bf05249d",
-            "size": 22147532
-          },
-          "linux-arm64": {
-            "name": "firefly-ai-engine-v1.0.11-linux-arm64.tar.gz",
-            "sha256": "7374676992a158dfba0d48284a111e36a82784788e7a2964956fad6a07043cf0",
-            "size": 21418995
-          }
-        },
         "v1.0.12": {
           "darwin-arm64": {
             "name": "firefly-ai-engine-v1.0.12-darwin-arm64.tar.gz",
@@ -2391,6 +2364,33 @@
             "name": "firefly-ai-engine-v1.0.12-linux-arm64.tar.gz",
             "sha256": "bc00e70e9eb11920e85a00c74df875fde006c72cc1c9cb063b449a710de21486",
             "size": 21578418
+          }
+        },
+        "v1.0.13": {
+          "darwin-arm64": {
+            "name": "firefly-ai-engine-v1.0.13-darwin-arm64.tar.gz",
+            "sha256": "5c5f2d82a8d1f737fec67431281480b5eeb483c14ec9a8ed5f8394aa1d0b0075",
+            "size": 8014309
+          },
+          "darwin-x64": {
+            "name": "firefly-ai-engine-v1.0.13-darwin-x64.tar.gz",
+            "sha256": "c9983c05d46d9b4c7dac3327482fb0d8cab35fc48f3fd3fc1cfb2a230cef81fe",
+            "size": 8632212
+          },
+          "win32-x64": {
+            "name": "firefly-ai-engine-v1.0.13-win32-x64.zip",
+            "sha256": "5d9fecdafe84fe8149b4d6a05cceed42703335c2140a5a899031c6aa2c7f7710",
+            "size": 10241936
+          },
+          "linux-x64": {
+            "name": "firefly-ai-engine-v1.0.13-linux-x64.tar.gz",
+            "sha256": "73d3b3e58719394cacb0871e73f540077db77878452eba2044dcfd263c9c1e6d",
+            "size": 22348398
+          },
+          "linux-arm64": {
+            "name": "firefly-ai-engine-v1.0.13-linux-arm64.tar.gz",
+            "sha256": "bce5860e9fe7be3e7a36535ed6d08f9db1508b544d1c0b792bf1e3c4a6e3580a",
+            "size": 21599371
           }
         }
       }
