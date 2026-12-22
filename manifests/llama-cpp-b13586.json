@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "purpose": "llama.cpp b13586 跨平台推理运行时资产",
+  "resources": {
+    "llama-cpp": {
+      "version": "b13586",
+      "ext": "zip",
+      "assets": {
+        "darwin-arm64": {
+          "path": "/home/runner/work/firefly-ai-engine/firefly-ai-engine/dist/all/llama-b13586-bin-macos-arm64.tar.gz",
+          "ext": "tar.gz"
+        },
+        "win32-x64": "/home/runner/work/firefly-ai-engine/firefly-ai-engine/dist/all/llama-b13586-bin-win-cpu-x64.zip"
+      }
+    }
+  }
+}
