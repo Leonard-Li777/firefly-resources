@@ -2508,20 +2508,20 @@
     },
     "offline-bundle": {
       "type": "bundle",
-      "latest": "4.2.2",
+      "latest": "4.2.1",
       "versions": {
+        "4.2.0": {
+          "default": {
+            "name": "firefly-offline-bundle-4.2.0.zip",
+            "sha256": "3609fb4df235053e8cdc64c498ace6cc414d73e66c2ffe426d0385fdaddb1cee",
+            "size": 1268723488
+          }
+        },
         "4.2.1": {
           "default": {
             "name": "firefly-offline-bundle-4.2.1.zip",
-            "sha256": "4cbf172d1d3c033f4c3d378f9db1a4b3d68ff4ebe4231cf0c4f762790bcd035e",
-            "size": 1268723492
-          }
-        },
-        "4.2.2": {
-          "default": {
-            "name": "firefly-offline-bundle-4.2.2.zip",
-            "sha256": "e4c7f4e2e7fcbb281f2b63305b2b41eb0e3c29aaec5002e1fb4b922d65ca4abf",
-            "size": 1268723493
+            "sha256": "f26223612f21a39b797da5e12b195620486dd5275643a7b80ee5374db9324ae5",
+            "size": 1268723495
           }
         }
       }
