@@ -453,7 +453,7 @@
         "1.1.105": {
           "default": {
             "name": "emb-pro-391b9a03-1.1.105.zip",
-            "sha256": "cf83d52a291ea4e64b13f47a7fe3fbc17c77b85498ff18b3353c1c0ff21e0b9e",
+            "sha256": "d85578cde15fe6fa3505174ce05fd38da221617e476a8a4b660d5e2a7d0bb560",
             "size": 293127349
           }
         }
@@ -2503,7 +2503,7 @@
         "INT8-v107": {
           "default": {
             "name": "mobile-clip-int8-v107.zip",
-            "sha256": "236575978f16d45a0e8809c5530ce369df8210388a73c8618feeca6fb99a652f",
+            "sha256": "4665f05595e0ad7b6e9edf893d9335a5829203bac9e48b972881438470c6c1d8",
             "size": 94716786,
             "files": {}
           }
@@ -2618,8 +2618,8 @@
         "4.2.2": {
           "default": {
             "name": "firefly-offline-bundle-4.2.2.zip",
-            "sha256": "d6b058bb9e57d6e62042f97e4dd29a046137dcfd3c594ad28bfe1c503bdd0bbe",
-            "size": 1268723493
+            "sha256": "2df0676894c0c33f1b0fbefdb86017e74c68904ee764f0f76a726e5474705201",
+            "size": 1268723492
           }
         }
       }
