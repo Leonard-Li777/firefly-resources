@@ -2,8 +2,24 @@
   "schemaVersion": 1,
   "description": "在途正式版桌面客户端 builtin-plugin-catalog.ts 钉死的线上资产名锚点（prune-versions 双端强制保护，防止客户端升级窗口内 404）",
   "maxRetainedClientVersions": 2,
-  "updatedAt": "2026-12-22T14:51:11.079Z",
+  "updatedAt": "2026-12-23T19:59:54.423Z",
   "activeClientVersions": [
+    {
+      "clientVersion": "4.3.0",
+      "recordedAt": "2026-12-23T19:59:54.423Z",
+      "source": "apps/desktop/pro/packages/shared/src/utils/builtin-plugin-catalog.ts",
+      "assetNames": [
+        "asr-std-f3b8224c-1.0.0.zip",
+        "chinese-clip-int8-v113.zip",
+        "emb-lite-a70ec85a-1.0.1.zip",
+        "emb-pro-391b9a03-1.1.107.zip",
+        "llm-cpu-485c04b7-1.0.0.zip",
+        "mobile-clip-int8-v109.zip",
+        "nsfw-img-d1a5b4e4-1.0.1.zip",
+        "nsfw-txt-71e9aaa6-1.3.1.zip",
+        "tts-std-e43ab9e3-1.0.1.zip"
+      ]
+    },
     {
       "clientVersion": "4.2.2",
       "recordedAt": "2026-12-22T14:51:11.079Z",
@@ -15,22 +31,6 @@
         "emb-pro-391b9a03-1.1.103.zip",
         "llm-cpu-485c04b7-1.0.0.zip",
         "mobile-clip-int8-v105.zip",
-        "nsfw-img-d1a5b4e4-1.0.1.zip",
-        "nsfw-txt-71e9aaa6-1.3.1.zip",
-        "tts-std-e43ab9e3-1.0.1.zip"
-      ]
-    },
-    {
-      "clientVersion": "4.2.1",
-      "recordedAt": "2026-12-21T16:39:06.334Z",
-      "source": "apps/desktop/pro/packages/shared/src/utils/builtin-plugin-catalog.ts",
-      "assetNames": [
-        "asr-std-f3b8224c-1.0.0.zip",
-        "chinese-clip-int8-v103.zip",
-        "emb-lite-a70ec85a-1.0.1.zip",
-        "emb-pro-391b9a03-1.1.97.zip",
-        "llm-cpu-485c04b7-1.0.0.zip",
-        "mobile-clip-int8-v99.zip",
         "nsfw-img-d1a5b4e4-1.0.1.zip",
         "nsfw-txt-71e9aaa6-1.3.1.zip",
         "tts-std-e43ab9e3-1.0.1.zip"
