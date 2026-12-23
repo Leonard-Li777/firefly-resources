@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "description": "在途正式版桌面客户端 builtin-plugin-catalog.ts 钉死的线上资产名锚点（prune-versions 双端强制保护，防止客户端升级窗口内 404）",
   "maxRetainedClientVersions": 2,
-  "updatedAt": "2026-12-23T19:59:54.423Z",
+  "updatedAt": "2026-12-23T21:04:52.050Z",
   "activeClientVersions": [
     {
       "clientVersion": "4.3.0",
-      "recordedAt": "2026-12-23T19:59:54.423Z",
+      "recordedAt": "2026-12-23T21:04:52.050Z",
       "source": "apps/desktop/pro/packages/shared/src/utils/builtin-plugin-catalog.ts",
       "assetNames": [
         "asr-std-f3b8224c-1.0.0.zip",
-        "chinese-clip-int8-v113.zip",
+        "chinese-clip-int8-v114.zip",
         "emb-lite-a70ec85a-1.0.1.zip",
-        "emb-pro-391b9a03-1.1.107.zip",
+        "emb-pro-391b9a03-1.1.108.zip",
         "llm-cpu-485c04b7-1.0.0.zip",
-        "mobile-clip-int8-v109.zip",
+        "mobile-clip-int8-v110.zip",
         "nsfw-img-d1a5b4e4-1.0.1.zip",
         "nsfw-txt-71e9aaa6-1.3.1.zip",
         "tts-std-e43ab9e3-1.0.1.zip"
