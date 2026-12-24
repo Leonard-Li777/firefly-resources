@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "containerTag": "resources",
-  "updatedAt": "2026-12-24T05:54:15.440Z",
+  "updatedAt": "2026-12-24T05:57:07.328Z",
   "resources": {
     "firefly-omni": {
       "type": "engine",
@@ -119,7 +119,7 @@
     },
     "391b9a03": {
       "type": "data",
-      "latest": "1.1.110",
+      "latest": "1.1.111",
       "versions": {
         "1.1.0": {
           "default": {
@@ -491,6 +491,13 @@
             "sha256": "cf79545d17f91230214e4081c9ef1b447a1a86debe3b0e2cf746ad8d8660c4be",
             "size": 293127350
           }
+        },
+        "1.1.111": {
+          "default": {
+            "name": "emb-pro-391b9a03-1.1.111.zip",
+            "sha256": "0c5350b188d261b5d56ce789e8015059f2d74da66c72c07c222589f66a9f51b0",
+            "size": 293127350
+          }
         }
       },
       "keyEpoch": 1,
@@ -520,7 +527,7 @@
     },
     "a42b0c8f": {
       "type": "data",
-      "latest": "INT8-v116",
+      "latest": "INT8-v117",
       "versions": {
         "INT8-v6": {
           "default": {
@@ -2323,12 +2330,46 @@
               }
             ]
           }
+        },
+        "INT8-v117": {
+          "default": {
+            "name": "chinese-clip-int8-v117.zip",
+            "sha256": "7bd2372e6ecf4830308bb0404812c1c6d3a4fdc5d82a9ae15eee95fb6c695758",
+            "size": 247846084,
+            "files": [
+              {
+                "name": "chinese-clip-vit-b-16-int8.onnx",
+                "size": 89448944,
+                "sha256": "bf37c26e5b9174f5a2084a7a67ebf1827cfea440fd55f642ab1de23b1eb10121"
+              },
+              {
+                "name": "cn_clip_text.onnx",
+                "size": 153221930,
+                "sha256": "dcde5ef0a62c052b3418587e118978cb61f57ca77d77e49638dd5af21e0a20db"
+              },
+              {
+                "name": "cn_clip_vocab.txt",
+                "size": 109540,
+                "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+              },
+              {
+                "name": "vocab_v.f16",
+                "size": 4436992,
+                "sha256": "1a35c96537c1c5fd9f33af32bf61e99109acc82eb276d1b175fc85f30b936030"
+              },
+              {
+                "name": "vocab_v.meta.json",
+                "size": 628090,
+                "sha256": "6b2b094645b3c451f1fd17eaf8b1245ba3e44e5b9c6d7e281c941ab723fda12d"
+              }
+            ]
+          }
         }
       }
     },
     "a892a600": {
       "type": "data",
-      "latest": "INT8-v112",
+      "latest": "INT8-v113",
       "versions": {
         "INT8-v2": {
           "default": {
@@ -2752,6 +2793,14 @@
             "size": 94716786,
             "files": {}
           }
+        },
+        "INT8-v113": {
+          "default": {
+            "name": "mobile-clip-int8-v113.zip",
+            "sha256": "974b3a3d7b858529bf69c234603eb0f5fc402cf52a688eee72362cbe50c6c522",
+            "size": 94716786,
+            "files": {}
+          }
         }
       },
       "keyEpoch": 1
@@ -2863,15 +2912,15 @@
         "4.3.0": {
           "default": {
             "name": "firefly-offline-bundle-4.3.0.zip",
-            "sha256": "bae9a752d59adca756ce783860a85507a6bd8c696fb650fb512b727045bd9479",
-            "size": 1268724153
+            "sha256": "91ef8cde3f2d4475e6f81c163ef13d04437902b58722f9cebee94e94c7a765e9",
+            "size": 1268724151
           }
         }
       }
     },
     "firefly-ai-engine": {
       "type": "engine",
-      "latest": "v1.0.17",
+      "latest": "v1.0.16",
       "versions": {
         "v1.0.0": {
           "darwin-arm64": {
@@ -2927,6 +2976,33 @@
             "size": 7563849
           }
         },
+        "v1.0.15": {
+          "darwin-arm64": {
+            "name": "firefly-ai-engine-v1.0.15-darwin-arm64.tar.gz",
+            "sha256": "3095c9fd87f715e0fb075b4a4122fa592add8df877a54b9fd4ff662b2c92f617",
+            "size": 8082174
+          },
+          "darwin-x64": {
+            "name": "firefly-ai-engine-v1.0.15-darwin-x64.tar.gz",
+            "sha256": "f844dd20030c97ae90de102b2292216c7608a226770b202871ae0d496f6c9a5b",
+            "size": 8708327
+          },
+          "win32-x64": {
+            "name": "firefly-ai-engine-v1.0.15-win32-x64.zip",
+            "sha256": "4a6b69c6cd91ad08cf1e4bdca7009cd6167c4eb7e40252ac9327edfa4d1ea7ec",
+            "size": 10316152
+          },
+          "linux-x64": {
+            "name": "firefly-ai-engine-v1.0.15-linux-x64.tar.gz",
+            "sha256": "73b2c39012535ff9ea8cfc83f28c17eb4712915ed012d33ce1aa718271b5c06d",
+            "size": 22426067
+          },
+          "linux-arm64": {
+            "name": "firefly-ai-engine-v1.0.15-linux-arm64.tar.gz",
+            "sha256": "ffc7178cd50e4d314de87a472e833d6ba87a7b2b98a8b8d0a611f19fd07811a7",
+            "size": 21673730
+          }
+        },
         "v1.0.16": {
           "darwin-arm64": {
             "name": "firefly-ai-engine-v1.0.16-darwin-arm64.tar.gz",
@@ -2953,40 +3029,25 @@
             "sha256": "2e957e4681e486b474c94fb4705819f857a972d5b63103cba32622ace3bcfc8e",
             "size": 21737292
           }
-        },
-        "v1.0.17": {
-          "darwin-arm64": {
-            "name": "firefly-ai-engine-v1.0.17-darwin-arm64.tar.gz",
-            "sha256": "e5f9b808482475aa97d3bb6724b50cb314438c609a800cc9985259c75cfa791a",
-            "size": 8139916
-          },
-          "darwin-x64": {
-            "name": "firefly-ai-engine-v1.0.17-darwin-x64.tar.gz",
-            "sha256": "90fb03a0987470256f29d83d718c6161cb6ada39f5e063231b0645f620e5f481",
-            "size": 8771217
-          },
-          "win32-x64": {
-            "name": "firefly-ai-engine-v1.0.17-win32-x64.zip",
-            "sha256": "91d6087189bbdd719d05015f110a083482d8d29b4adad4268e2be44f91788e2f",
-            "size": 10375718
-          },
-          "linux-x64": {
-            "name": "firefly-ai-engine-v1.0.17-linux-x64.tar.gz",
-            "sha256": "850b425da1dbe19b952fb9a3b350e5db0cbaa75bed1b5c922dd953cf7fa6ed96",
-            "size": 22491171
-          },
-          "linux-arm64": {
-            "name": "firefly-ai-engine-v1.0.17-linux-arm64.tar.gz",
-            "sha256": "a125791a6e7fecc88ba9943ec7d4524d03aa46775772a60ebe52a10962b54981",
-            "size": 21736443
-          }
         }
       }
     },
     "llama-cpp": {
       "type": "engine",
-      "latest": "b13682",
+      "latest": "b13673",
       "versions": {
+        "b13656": {
+          "darwin-arm64": {
+            "name": "llama-cpp-b13656-darwin-arm64.tar.gz",
+            "sha256": "4b1d5e8023ec516558b4bb900bee3c2746a64fb86d8c606c54034f05ca635013",
+            "size": 17905493
+          },
+          "win32-x64": {
+            "name": "llama-cpp-b13656-win32-x64.zip",
+            "sha256": "d31d5d1a9ee27524ddc0d0258175d0e36791558b55edda0cdc251f65d0354426",
+            "size": 27765643
+          }
+        },
         "b13673": {
           "darwin-arm64": {
             "name": "llama-cpp-b13673-darwin-arm64.tar.gz",
@@ -2997,18 +3058,6 @@
             "name": "llama-cpp-b13673-win32-x64.zip",
             "sha256": "d2b25cc392a71b00b884659dc0adad968264ee3a4d8c6d7b343299973ea8d7a1",
             "size": 27768393
-          }
-        },
-        "b13682": {
-          "darwin-arm64": {
-            "name": "llama-cpp-b13682-darwin-arm64.tar.gz",
-            "sha256": "6b3f1669527ad0d635c8cf7ab688c1f74915e929e2ffc62e64a5b04319e806ad",
-            "size": 17906348
-          },
-          "win32-x64": {
-            "name": "llama-cpp-b13682-win32-x64.zip",
-            "sha256": "c18a6b8f911517735661d5e8715c7f9a6136fc80e50a36431556f114ad29d56d",
-            "size": 27768982
           }
         }
       }
