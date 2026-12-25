@@ -2,11 +2,11 @@
   "schemaVersion": 1,
   "description": "在途正式版桌面客户端 builtin-plugin-catalog.ts 钉死的线上资产名锚点（prune-versions 双端强制保护，防止客户端升级窗口内 404）",
   "maxRetainedClientVersions": 2,
-  "updatedAt": "2026-12-24T08:49:34.532Z",
+  "updatedAt": "2026-12-24T12:48:52.564Z",
   "activeClientVersions": [
     {
       "clientVersion": "4.3.1",
-      "recordedAt": "2026-12-24T08:49:34.532Z",
+      "recordedAt": "2026-12-24T12:48:52.564Z",
       "source": "apps/desktop/pro/packages/shared/src/utils/builtin-plugin-catalog.ts",
       "assetNames": [
         "asr-std-f3b8224c-1.0.0.zip",
