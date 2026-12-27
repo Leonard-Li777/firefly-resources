@@ -1,0 +1,11 @@
+{
+  "resourceId": "decision-calibration-cpu-onnx",
+  "type": "data",
+  "priority": 80,
+  "description": "Firefly Decision Model CPU ONNX Calibration Hot-Update Bundle (multi-bucket calibrations.json + calibration.json)",
+  "upstream": {
+    "kind": "manual",
+    "source": "firefly-decision-model-distillation",
+    "notes": "解压至 modules/_shared/decision-calibration-cpu-onnx"
+  }
+}

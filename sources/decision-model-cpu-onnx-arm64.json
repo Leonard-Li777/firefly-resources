@@ -1,0 +1,11 @@
+{
+  "resourceId": "decision-model-cpu-onnx-arm64",
+  "type": "data",
+  "priority": 80,
+  "description": "Firefly Decision Model CPU ONNX (ARM64 selective INT8, 10-language pruned MiniLM-L12-v2)",
+  "upstream": {
+    "kind": "manual",
+    "source": "firefly-decision-model-distillation",
+    "notes": "解压至 modules/_shared/decision-onnx-arm64"
+  }
+}
