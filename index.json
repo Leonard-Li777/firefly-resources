@@ -3199,6 +3199,58 @@
           }
         }
       }
+    },
+    "decision-model-cpu-onnx-avx2": {
+      "type": "data",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "default": {
+            "name": "decision-model-cpu-onnx-avx2-1.0.0.zip",
+            "sha256": "fe619f3af6ebb10d5d020ae4adc29ac47d91c8f3ac446610330e3b4b0a4e26c6",
+            "size": 44403462
+          }
+        }
+      }
+    },
+    "decision-model-cpu-onnx-vnni": {
+      "type": "data",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "default": {
+            "name": "decision-model-cpu-onnx-vnni-1.0.0.zip",
+            "sha256": "f19f0a63cc30c223faeb199dff722f2d9dbc8da87876e6ef2ab032aea4b3ee24",
+            "size": 48536566
+          }
+        }
+      }
+    },
+    "decision-model-cpu-onnx-arm64": {
+      "type": "data",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "default": {
+            "name": "decision-model-cpu-onnx-arm64-1.0.0.zip",
+            "sha256": "fe619f3af6ebb10d5d020ae4adc29ac47d91c8f3ac446610330e3b4b0a4e26c6",
+            "size": 44403462
+          }
+        }
+      }
+    },
+    "decision-calibration-cpu-onnx": {
+      "type": "data",
+      "latest": "1.0.0",
+      "versions": {
+        "1.0.0": {
+          "default": {
+            "name": "decision-calibration-cpu-onnx-1.0.0.zip",
+            "sha256": "a77bb136631cf70669f8cc3a2086185695382afdb853b4c41a427406a004dc0f",
+            "size": 1067
+          }
+        }
+      }
     }
   }
 }
